@@ -412,7 +412,8 @@ if CommandLine.arguments.contains("--selftest") {
         check(k.release() && !k.release(), "F5：重复的放开只算一次")
     }
     // CarPlay 圓角：平常的連線原樣直通；學圓角那一次（learning）收到遮罩才縮放
-    do {
+    // headless CI 可能沒有 Metal device；跳過這一段，別讓基礎設施缺席變成測試失敗。
+    if let dev = MTLCreateSystemDefaultDevice() {
         let side = 64, r = 40.0
         let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 1,
                                    hasAlpha: false, isPlanar: false, colorSpaceName: .deviceWhite, bytesPerRow: side, bitsPerPixel: 8)!
@@ -421,7 +422,6 @@ if CommandLine.arguments.contains("--selftest") {
             rep.bitmapData![y * side + x] = UInt8((max(0, min(1, r - (dx * dx + dy * dy).squareRoot() + 0.5)) * 255).rounded())
         } }
         let png = rep.representation(using: .png, properties: [:])!.base64EncodedString()
-        let dev = MTLCreateSystemDefaultDevice()!
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 64, height: 64, mipmapped: false)
         d.usage = [.shaderRead]; d.storageMode = .shared
         let src = dev.makeTexture(descriptor: d)!
@@ -432,6 +432,8 @@ if CommandLine.arguments.contains("--selftest") {
         check(fit.scale < 0.95 && fit.apply(src) !== src && fit.toVideo(u: 0.01, v: 0.5) == nil, "圆角：学圆角那一次缩放补黑（k=\(String(format: "%.3f", fit.scale))）")
         fit.handle(["type": "cornerMask", "negotiated": false, "learning": false], videoWidth: 1088, device: dev)
         check(fit.apply(src) === src, "圆角：下一次平常的连线又原样直通")
+    } else {
+        log("skip corner mask selftest: no Metal device")
     }
     do {   // 換手機：同一條 WS 上 ended → started → 幀，要再報一次 live
         let ended = #"{"type":"session","state":"ended"}"#, started = #"{"type":"session","state":"started"}"#

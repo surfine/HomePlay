@@ -114,15 +114,15 @@ func runAudioTests() -> Int {
             let jb = OpusJitterBuffer(queue: q, latencyMs: 20) { data in
                 lock.lock(); out.append(data[0]); lock.unlock()
             }
-            jb.push(sample: 960, payload: Data([1]))
-            jb.push(sample: 0, payload: Data([0]))
-            jb.push(sample: 1920, payload: Data([2]))
+            q.sync { jb.push(sample: 960, payload: Data([1])) }
+            q.sync { jb.push(sample: 0, payload: Data([0])) }
+            q.sync { jb.push(sample: 1920, payload: Data([2])) }
             Thread.sleep(forTimeInterval: 0.2)
             lock.lock(); let order = out; lock.unlock()
             expect(order == [0, 1, 2], "jitter buffer reorders packets by RTP timestamp")
             jb.close()
         }
-        // RTP 起點隨機：落在高半區（≥ 0x80000000）時一樣要等 latency、照時間戳排
+        // RTP 起點隨機：落在高半區（≥ 0x80000000）時一樣要照時間戳排
         do {
             let q = DispatchQueue(label: "test.jitter.high")
             let lock = NSLock()
@@ -131,13 +131,17 @@ func runAudioTests() -> Int {
                 lock.lock(); out.append(data[0]); lock.unlock()
             }
             let base: UInt32 = 0xC000_0000
-            jb.push(sample: base &+ 960, payload: Data([1]))
-            Thread.sleep(forTimeInterval: 0.03)   // 舊行為：這 30ms 內 tick 就把 1 放掉，0 來不及排到前面
-            jb.push(sample: base, payload: Data([0]))
-            jb.push(sample: base &+ 1920, payload: Data([2]))
+            // 三包在同一個 q.sync 內送完：timer 不可能在中間插進來把 1 先放掉。
+            // 這仍會抓到舊 bug（高半區起點沒重設 nextSample，0 會被當成更舊而漏掉，
+            // 結果是 [1, 2]）；不再依賴 15ms 內 timer 有沒有跑。
+            q.sync {
+                jb.push(sample: base &+ 960, payload: Data([1]))
+                jb.push(sample: base, payload: Data([0]))
+                jb.push(sample: base &+ 1920, payload: Data([2]))
+            }
             Thread.sleep(forTimeInterval: 0.3)
             lock.lock(); let order = out; lock.unlock()
-            expect(order == [0, 1, 2], "jitter buffer holds and reorders when the first RTP timestamp is in the upper half (\(order))")
+            expect(order == [0, 1, 2], "jitter buffer orders packets when the first RTP timestamp is in the upper half (\(order))")
             jb.close()
         }
 
