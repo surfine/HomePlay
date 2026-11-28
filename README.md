@@ -8,9 +8,9 @@ HomePlay is a 3D HomeView that lives on your Mac desktop. Most of the time it st
 
 <img src="assets/github/hero-v2.gif" alt="The home screen pulls back from the eyes to the whole device" width="720">
 
-[Download 2.0 beta 8](https://github.com/surfine/HomePlay/releases/download/v2.0.0-beta.8/HomePlay-2.0-beta8-macOS-arm64.zip) · [Stable 1.0.6](https://github.com/surfine/HomePlay/releases/download/v1.0.6/HomePlay-macOS-arm64.zip)
+[Download 2.0 beta 9](https://github.com/surfine/HomePlay/releases/download/v2.0.0-beta.9/HomePlay-2.0-beta9-macOS-arm64.zip) · [Stable 1.0.7](https://github.com/surfine/HomePlay/releases/download/v1.0.7/HomePlay-macOS-arm64.zip)
 
-Requires macOS 14 or later on Apple silicon. Both builds are signed with a Developer ID, notarized by Apple, and licensed under GPL-3.0-or-later. **2.0 beta 8** is a preview build and may contain bugs; **1.0.6** is the stable release.
+Requires macOS 14 or later on Apple silicon. Both builds are signed with a Developer ID, notarized by Apple, and licensed under GPL-3.0-or-later. **2.0 beta 9** is a preview build and may contain bugs; **1.0.7** is the stable release.
 
 - **1.0 (`main` branch):** the 3D desk pet, watch faces, and real CarPlay from your iPhone.
 - **2.0 ([`beta`](https://github.com/surfine/HomePlay/tree/beta) branch):** adds the full HomeView interface, including a Home Screen, apps, Live Activities, face recognition, and ClioTalk.
@@ -33,20 +33,20 @@ Pull down on the eyes to go to the Home Screen, or pull down and hold to open th
 |---|---|
 | Go to the Home Screen | Pull down on the eyes |
 | Open the app switcher | Pull down on the eyes and hold |
-| Talk to ClioTalk (2.0) / Siri (1.0.6) | Press and hold the eyes, or hold `F5` |
+| Talk to ClioTalk (2.0) / Siri (1.0.7) | Press and hold the eyes, or hold `F5` |
 | Open Control Center | Swipe down from the top right |
 | Switch between CarPlay and Home | Press `Space` |
 | Navigate CarPlay | Arrow keys, `Tab`, or `Return` |
 | Change the watch face | Press and hold the screen |
 | Open Settings | Right-click, or press `⌘,` |
 
-You can drag the body to rotate it and double-click to face front, pinch (or `⌥` + scroll) to resize, three-finger drag (or `⌘` + drag) to move the window, and double-tap with two fingers to open the body. On 1.0.6, press firmly on the screen (Force Click) to enter CarPlay. When you return Home in 2.0, CarPlay keeps playing and appears beside the eyes.
+You can drag the body to rotate it and double-click to face front, pinch (or `⌥` + scroll) to resize, three-finger drag (or `⌘` + drag) to move the window, and double-tap with two fingers to open the body. On 1.0.7, press firmly on the screen (Force Click) to enter CarPlay, or right-click CarPlay to pause it. When you return Home in 2.0, CarPlay keeps playing and appears beside the eyes.
 
 Mouse, trackpad, and keyboard all work, and on a touch Mac or in Sidecar your fingers can tap, swipe, hold, and pinch while the eyes follow along.
 
 ## What 2.0 puts on the glass
 
-> Note: This overview was written for beta 6. Beta 7 and beta 8 changed parts of the interface (for example, beta 8 replaces the 👀 capsule above the Home Screen and apps with a hidden handle); see the [beta 7](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.7) and [beta 8](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8) release notes for recent changes.
+> Note: Beta 7 through beta 9 updated parts of the interface since beta 6 (beta 8 replaces the 👀 capsule above the Home Screen and apps with a hidden handle; beta 9 moves large numerals and the capsule to system `NSGlassEffectView` Clear glass and reworks the Live Activity expanded card); see the [beta 9 release notes](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.9) for the latest changes.
 
 - **Home Screen & Widgets:** Hold an icon for half a second to jiggle and arrange icons or drag one onto another to create folders. Same-size widgets stack and rotate by time of day. Choose from four appearances (light, dark, clear, tinted), with no Dock and the App Library on the last page. Mac desktop widgets, including iPhone widgets mirrored to your Mac, can sit on this Home Screen too.
 - **Liquid Glass:** Uses macOS's native Liquid Glass where supported; on older systems, HomePlay draws its own glass. Native Liquid Glass, on-device speech, and on-device models require macOS 26 or later.
@@ -112,7 +112,7 @@ Camera frames stay on your Mac and are never saved or uploaded. Wireless CarPlay
 
 ## Current limits (2.0 beta)
 
-See the [beta 8 release notes](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8) for the latest status. Currently:
+See the [beta 9 release notes](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.9) for the latest status. Currently:
 - Liquid Glass, on-device speech, and on-device models require macOS 26 or later.
 - Cloud ClioTalk requires your own API key.
 - FaceTime and Find My hand off to their Mac apps; paired iPhones/iPads run as a web page and require the Mac to stay awake.
@@ -120,7 +120,7 @@ See the [beta 8 release notes](https://github.com/surfine/HomePlay/releases/tag/
 
 ## Build from source
 
-`main` builds 1.0 (matching 1.0.6); check out the [`beta`](https://github.com/surfine/HomePlay/tree/beta) branch for 2.0 using the same steps.
+`main` builds 1.0 (matching 1.0.7); check out the [`beta`](https://github.com/surfine/HomePlay/tree/beta) branch for 2.0 using the same steps.
 
 You need macOS 14+, the Swift 6 toolchain, and `opus` / `speexdsp` (`brew install opus speexdsp`, or set `HOMEPLAY_OPUS_LIB` and `HOMEPLAY_SPEEX_LIB` to your own static libraries). This source snapshot does **not** include Apple's HomeView USDZ; place `apple-homeview.usdz` in `Sources/homeplay-pet/Resources/` for the 3D body to load (the signed release already bundles it).
 

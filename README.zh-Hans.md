@@ -8,9 +8,9 @@ HomePlay 是放在 Mac 桌面上的 3D HomeView。平时它安静地看着你；
 
 <img src="assets/github/hero-v2.gif" alt="从主画面上的眼睛拉远，看到整台机器" width="720">
 
-[下载 2.0 beta 8](https://github.com/surfine/HomePlay/releases/download/v2.0.0-beta.8/HomePlay-2.0-beta8-macOS-arm64.zip) · [稳定版 1.0.6](https://github.com/surfine/HomePlay/releases/download/v1.0.6/HomePlay-macOS-arm64.zip)
+[下载 2.0 beta 9](https://github.com/surfine/HomePlay/releases/download/v2.0.0-beta.9/HomePlay-2.0-beta9-macOS-arm64.zip) · [稳定版 1.0.7](https://github.com/surfine/HomePlay/releases/download/v1.0.7/HomePlay-macOS-arm64.zip)
 
-需要 macOS 14 及以上和 Apple 芯片。两个版本都有 Developer ID 签名并通过 Apple 公证，采用 GPL-3.0-or-later 开源协议。**2.0 beta 8** 是预览版，可能存在问题；**1.0.6** 是稳定版。
+需要 macOS 14 及以上和 Apple 芯片。两个版本都有 Developer ID 签名并通过 Apple 公证，采用 GPL-3.0-or-later 开源协议。**2.0 beta 9** 是预览版，可能存在问题；**1.0.7** 是稳定版。
 
 - **1.0（`main` 分支）：** 3D 桌宠、多款表盘，以及来自 iPhone 的真实 CarPlay。
 - **2.0（[`beta`](https://github.com/surfine/HomePlay/tree/beta) 分支）：** 补全 HomeView 的其余界面，包括主屏幕、内置 App、实时活动、人脸识别和语音助手 ClioTalk。
@@ -33,20 +33,20 @@ HomePlay 是放在 Mac 桌面上的 3D HomeView。平时它安静地看着你；
 |---|---|
 | 回到主屏幕 | 从眼睛往下拉 |
 | 打开 App 切换器 | 从眼睛往下拉并按住 |
-| 跟 ClioTalk（2.0）／Siri（1.0.6）说话 | 按住眼睛，或按住 `F5` |
+| 跟 ClioTalk（2.0）／Siri（1.0.7）说话 | 按住眼睛，或按住 `F5` |
 | 打开控制中心 | 从右上角往下滑 |
 | 在 CarPlay 和主屏幕之间切换 | 按空格键 |
 | 在 CarPlay 里移动 | 按方向键、`Tab` 或 `Return` |
 | 换表盘 | 按住屏幕 |
 | 打开设置 | 右键，或按 `⌘,` |
 
-拖动机身可以转动角度，双击恢复正面；双指张合（或按住 `Option` 滚动）可以缩放，三指拖移（或按住 `⌘` 拖动）可以移动窗口，双指轻点两下可以拆开机身。在 1.0.6 中，用力按屏幕（Force Click）即可进入 CarPlay；在 2.0 里回到主屏幕后，CarPlay 会继续播放并显示在眼睛旁边。
+拖动机身可以转动角度，双击恢复正面；双指张合（或按住 `Option` 滚动）可以缩放，三指拖移（或按住 `⌘` 拖动）可以移动窗口，双指轻点两下可以拆开机身。在 1.0.7 中，用力按屏幕（Force Click）即可进入 CarPlay，在 CarPlay 画面上右键可暂停播放；在 2.0 里回到主屏幕后，CarPlay 会继续播放并显示在眼睛旁边。
 
 鼠标、触控板和键盘都能操作；在触控 Mac 和 Sidecar 里，用手指点按、滑动、按住和捏合时，眼睛也会跟着手指移动。
 
 ## 2.0 里有什么
 
-> 注：本节写于 beta 6。beta 7 和 beta 8 调整了部分界面（例如 beta 8 把主屏幕和 App 上方的 👀 胶囊换成了平时隐藏的把手），最新改动请看 [beta 7](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.7) 和 [beta 8](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8) 的发布说明。
+> 注：beta 7 至 beta 9 陆续调整了部分界面（beta 8 把主屏幕和 App 上方的 👀 胶囊换成了平时隐藏的把手；beta 9 将大数字与胶囊改为系统 `NSGlassEffectView` Clear 玻璃并重做了即时动态展开卡），最新改动请看 [beta 9 发布说明](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.9)。
 
 - **主屏幕与小组件：** 长按图标半秒即可抖动整理，把一个图标拖到另一个上面就能建文件夹。同样尺寸的小组件可以叠放，并按时段把合适的那张换到最上面。支持浅色、深色、透明和着色四种外观，没有 Dock，最后一页是 App 资源库。Mac 桌面上的小组件（包括来自 iPhone 的小组件）也能放到这个主屏幕上。
 - **Liquid Glass：** 系统支持时直接调用 macOS 的 Liquid Glass，较早的系统则由 HomePlay 自己绘制。原生 Liquid Glass、设备端语音和设备端模型需要 macOS 26 及以上。
@@ -112,7 +112,7 @@ Mac 已经有通知和桌面小组件，但通知看一眼就消失，小组件�
 
 ## 目前限制（2.0 beta）
 
-最新进展见 [beta 8 发布说明](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8)。目前需要注意：
+最新进展见 [beta 9 发布说明](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.9)。目前需要注意：
 - 原生 Liquid Glass、设备端语音和设备端模型需要 macOS 26 及以上。
 - 云端 ClioTalk 需要你自己的 API 密钥。
 - FaceTime 和「查找」由 Mac 上同名的 App 完成；配对的副屏 iPhone／iPad 显示的是网页，Mac 需要保持唤醒。
@@ -120,7 +120,7 @@ Mac 已经有通知和桌面小组件，但通知看一眼就消失，小组件�
 
 ## 从源代码编译
 
-`main` 分支对应 1.0（与 1.0.6 相同）；切到 [`beta`](https://github.com/surfine/HomePlay/tree/beta) 分支即可用同样步骤编译 2.0。
+`main` 分支对应 1.0（与 1.0.7 相同）；切到 [`beta`](https://github.com/surfine/HomePlay/tree/beta) 分支即可用同样步骤编译 2.0。
 
 需要 macOS 14+、Swift 6 工具链，以及 `opus` 和 `speexdsp`（执行 `brew install opus speexdsp` 安装，或用 `HOMEPLAY_OPUS_LIB`、`HOMEPLAY_SPEEX_LIB` 指向自己的静态库）。公开源代码快照**不含** Apple 的 HomeView USDZ，请把 `apple-homeview.usdz` 放进 `Sources/homeplay-pet/Resources/`，否则机身无法加载（已签名的 Release 包已内置）。
 
