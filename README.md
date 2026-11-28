@@ -2,171 +2,127 @@
 
 **A pair of eyes is enough to say "I'm here."**
 
-HomePlay is a HomeView that lives on the Mac desktop. Most of the time it watches, and stays quiet. Come closer and it lights up. A timer, a song, or a message shows up beside the eyes. You deal with it there, then go back to the window you left.
+HomePlay is a 3D HomeView that lives on your Mac desktop. Most of the time it stays quiet and watches you; when you move closer, it lights up with timers, music, or new messages right beside its eyes. You handle what you need there and go straight back to your work. Late at night, it falls asleep before you do.
 
-At night, it falls asleep before you do.
-
-[简体中文](README.zh-Hans.md) · [Website](https://homeplay.aaronlau.me/en/2.0/) · [Film, shot before 1.0](https://www.bilibili.com/video/BV1rTnz6YEmM/) · [A history of widgets](https://homeplay.aaronlau.me/en/history/)
+[简体中文](README.zh-Hans.md) · [Website](https://homeplay.aaronlau.me/en/2.0/) · [44s Demo Film (shot before 1.0)](https://www.bilibili.com/video/BV1rTnz6YEmM/) · [A History of Widgets](https://homeplay.aaronlau.me/en/history/)
 
 <img src="assets/github/hero-v2.gif" alt="The home screen pulls back from the eyes to the whole device" width="720">
 
 [Download 2.0 beta 8](https://github.com/surfine/HomePlay/releases/download/v2.0.0-beta.8/HomePlay-2.0-beta8-macOS-arm64.zip) · [Stable 1.0.6](https://github.com/surfine/HomePlay/releases/download/v1.0.6/HomePlay-macOS-arm64.zip)
 
-macOS 14 or later, on Apple silicon. Both apps are Developer ID signed and notarized. 2.0 beta 8 is the preview, and it can have bugs. 1.0.6 is the stable build. GPL-3.0-or-later.
+Requires macOS 14 or later on Apple silicon. Both builds are signed with a Developer ID, notarized by Apple, and licensed under GPL-3.0-or-later. **2.0 beta 8** is a preview build and may contain bugs; **1.0.6** is the stable release.
 
-1.0 is the eyes, and CarPlay from an iPhone. 2.0 is the rest of HomeView: a Home Screen, faces, apps, and ClioTalk. The `main` branch builds 1.0, the same app as 1.0.6. The 2.0 source is on the [`beta`](https://github.com/surfine/HomePlay/tree/beta) branch.
-
-- [Put it on the desk](#put-it-on-the-desk)
-- [The eyes are how you get home](#the-eyes-are-how-you-get-home)
-- [What beta 6 puts on the glass](#what-beta-6-puts-on-the-glass)
-- [ClioTalk asks first](#cliotalk-asks-first)
-- [Privacy](#privacy)
-- [Build 1.0 from source](#build-10-from-source)
-
-## The change stays where you can see it
-
-The Mac already has notifications and desktop widgets. A notification leaves. A widget sits behind whatever window is in front.
-
-| | Where the change goes | Getting back to work |
-|---|---|---|
-| Notification | A banner, then it is gone | Open the app |
-| Widget | The desktop, behind your windows | Click through to it |
-| HomePlay | A screen that stays in view | Read it, act, return |
-
-Microsoft Research tried that third row in 2001. JJ Cadiz, Gina Venolia, Gavin Jancke, and Anoop Gupta built Sideshow: a short summary at the edge of the screen. Point at it, and you can act without leaving your work. The CSCW 2002 paper is [Designing and Deploying an Information Awareness Interface](https://www.microsoft.com/en-us/research/publication/designing-and-deploying-an-information-awareness-interface-2/). The 2001 report is [Sideshow: Providing Peripheral Awareness of Important Information](https://www.microsoft.com/en-us/research/publication/sideshow-providing-peripheral-awareness-of-important-information/).
-
-That Sideshow is a sidebar. HomePlay's SideShow is a paired iPad or phone. The machine on the desk is the screen that stays on.
-
-Apple later moved widgets from Dashboard back to the desktop. That path is [A history of widgets](https://homeplay.aaronlau.me/en/history/).
+- **1.0 (`main` branch):** the 3D desk pet, watch faces, and real CarPlay from your iPhone.
+- **2.0 ([`beta`](https://github.com/surfine/HomePlay/tree/beta) branch):** adds the full HomeView interface, including a Home Screen, apps, Live Activities, face recognition, and ClioTalk.
 
 ## Put it on the desk
 
-1. Unzip the download.
-2. Move `HomePlay.app` into Applications and open it.
-3. Set language, permissions, iPhone, and look when asked.
+1. Unzip the download, drag `HomePlay.app` into **Applications**, and open it.
+2. Follow the setup prompts for language, permissions, iPhone, and appearance.
+3. For CarPlay, plug your iPhone into the Mac once with a cable and tap **Trust**, then **Pair**. Once the CarPlay screen appears, you can unplug; future connections use Wi-Fi. If Wi-Fi does not connect right away, toggle Wi-Fi off and on once in your iPhone's Control Center.
 
-CarPlay pairs over a cable the first time. On the iPhone, tap Trust, then Pair. Unplug after the picture appears. The next connection uses Wi-Fi. If Wi-Fi does not connect, turn it off and on once in the iPhone Control Center.
+Tested on an iPhone SE (1st generation, Lightning, iOS 15) and an iPhone 18 Pro (USB-C, iOS 27). If you test another model, please [open an issue](https://github.com/surfine/HomePlay/issues) with your iPhone model and iOS version.
 
-Tested with an iPhone SE (1st generation, Lightning) on iOS 15, and an iPhone 18 Pro (USB-C) on iOS 27. For another phone, [open an issue](https://github.com/surfine/HomePlay/issues) with the model and the iOS version.
+The [44-second demo film](https://www.bilibili.com/video/BV1rTnz6YEmM/) was shot before 1.0, so a few faces look different now. The 2.0 screenshots on the [website](https://homeplay.aaronlau.me/en/2.0/) were captured directly from the app using demo data.
 
-The film is 44 seconds, shot before 1.0, so a few faces look different now. [Watch it on Bilibili](https://www.bilibili.com/video/BV1rTnz6YEmM/). The 2.0 screens on the [website](https://homeplay.aaronlau.me/en/2.0/) were captured from the app, with demo data.
+## Controls
 
-## The eyes are how you get home
+Pull down on the eyes to go to the Home Screen, or pull down and hold to open the app switcher. Press and hold the eyes (or `F5`) to talk to ClioTalk. Live Activities sit right beside the eyes; tap one to expand it, and it shrinks back on its own when done.
 
-Pull down on the eyes and you are on the Home Screen. Pull and hold for the app switcher. Press and hold the eyes, or hold F5, and you can talk to ClioTalk. What is happening now sits beside the eyes. Tap it to open. It shrinks back on its own.
-
-| To | Do this |
+| Action | How to do it |
 |---|---|
 | Go to the Home Screen | Pull down on the eyes |
 | Open the app switcher | Pull down on the eyes and hold |
-| Talk to ClioTalk | Press and hold the eyes, or hold F5 |
+| Talk to ClioTalk (2.0) / Siri (1.0.6) | Press and hold the eyes, or hold `F5` |
 | Open Control Center | Swipe down from the top right |
-| Switch CarPlay and Home | Press Space |
-| Move in CarPlay | Press an arrow key, Tab, or Return |
-| Change the face | Press and hold the screen |
-| Open Settings | Right-click, or press ⌘, |
+| Switch between CarPlay and Home | Press `Space` |
+| Navigate CarPlay | Arrow keys, `Tab`, or `Return` |
+| Change the watch face | Press and hold the screen |
+| Open Settings | Right-click, or press `⌘,` |
 
-Drag the body to turn it. Double-click to face front. Pinch to resize, or hold Option and scroll. Drag with three fingers to move the window, or hold ⌘ and drag. Double-tap with two fingers to open the body.
+You can drag the body to rotate it and double-click to face front, pinch (or `⌥` + scroll) to resize, three-finger drag (or `⌘` + drag) to move the window, and double-tap with two fingers to open the body. On 1.0.6, press firmly on the screen (Force Click) to enter CarPlay. When you return Home in 2.0, CarPlay keeps playing and appears beside the eyes.
 
-On 1.0.6, press the screen firmly to open CarPlay. Hold F5 to talk to Siri on the iPhone.
+Mouse, trackpad, and keyboard all work, and on a touch Mac or in Sidecar your fingers can tap, swipe, hold, and pinch while the eyes follow along.
 
-After you go Home, CarPlay keeps playing. The eyes show what is playing.
+## What 2.0 puts on the glass
 
-A mouse, a trackpad, and a keyboard all work. On a touch Mac, and in Sidecar, a finger can tap, swipe, hold, and pinch. The eyes follow the finger. Use Xcode Simulator to test an interface. Use HomePlay when that interface should stay on the desk.
+> Note: This overview was written for beta 6. Beta 7 and beta 8 changed parts of the interface (for example, beta 8 replaces the 👀 capsule above the Home Screen and apps with a hidden handle); see the [beta 7](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.7) and [beta 8](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8) release notes for recent changes.
 
-## What beta 6 puts on the glass
+- **Home Screen & Widgets:** Hold an icon for half a second to jiggle and arrange icons or drag one onto another to create folders. Same-size widgets stack and rotate by time of day. Choose from four appearances (light, dark, clear, tinted), with no Dock and the App Library on the last page. Mac desktop widgets, including iPhone widgets mirrored to your Mac, can sit on this Home Screen too.
+- **Liquid Glass:** Uses macOS's native Liquid Glass where supported; on older systems, HomePlay draws its own glass. Native Liquid Glass, on-device speech, and on-device models require macOS 26 or later.
+- **Control Center:** Swipe down from the top right for Now Playing, Mac output volume, screen brightness, a Pomodoro focus timer, Guest mode, the follow-me camera, and CarPlay.
+- **Faces & Eras:** Press and hold the screen to switch between Photos, Modular, Typograph, Flow, Weather, Calendar, Days Together, Black, Island, and 1988 System 6. On Island, choose 1988 (1-bit pixels), 2002 (Aqua blue jelly), or 2026 (glass) while keeping the same expressive eyes.
+- **Built-in Apps:**
+  - **Weather:** Animated sky and rain, using approximate location via Open-Meteo.
+  - **Music & Lyrics:** Full-screen Sing mode and synced lyrics via LRCLIB (sends track title, artist, and duration; can be turned off).
+  - **Recipes:** Drag, paste, or copy a recipe page from your iPhone to turn it into large, room-readable steps. Tap a time inside any step to start a timer beside the eyes.
+  - **Messages:** Reply by voice (transcribed locally on your Mac). HomePlay reads your message aloud and waits for confirmation before sending via AppleScript; reading requires Full Disk Access, and if delivery isn't confirmed it tells you without retrying.
+  - **FaceTime & Find My:** Pick a contact in FaceTime to place the call through FaceTime on your Mac; Find My shows this Mac on an approximate map and hands off other devices or Play Sound to Apple's Find My app.
+  - **Home:** Displays thermostats and cameras when paired with the HomePlay Home helper (not included in the public download; otherwise explains why and opens Apple's Home app).
+  - **Intercom:** Hold to talk for up to 30 seconds, playing through your Mac or a chosen AirPlay speaker (not HomePod Intercom).
+  - **Games & Video:** Opens games installed on your Mac; YouTube plays audio only, while other video plays both picture and sound.
+- **Profiles, AirDrop & Second Screen:** Each person gets their own Home Screen, appearance, playlists, and reminders (switch via avatar or say "I'm …" to ClioTalk). AirDrop to your Mac raises a card to send photos, pages, or recipes to your iPhone (falling back to Messages when CarPlay blocks AirDrop). You can also turn a spare iPhone or iPad into a second HomeView under **Settings › iPhone & iPad** over encrypted local Wi-Fi (runs as a web page; requires your Mac to stay awake and the device not to auto-lock).
 
-This section describes beta 6. Beta 7 and beta 8 changed some of it (beta 8, for one, replaces the 👀 capsule above the Home Screen and apps with a hidden handle); see the [beta 7](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.7) and [beta 8](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8) release notes.
-
-Hold an icon for half a second and the icons jiggle. Drop one on another and you get a folder. Widgets of the same size can stack, and the stack puts the right one on top for the time of day. Four looks, as on an iPhone: light, dark, clear, tinted. There is no Dock. The last page is the App Library.
-
-The Home Screen uses Liquid Glass where macOS can draw it. On an older system, HomePlay draws the glass itself. Liquid Glass, on-device speech, and on-device models need macOS 26 or later.
-
-Swipe down from the top right for Control Center: Now Playing, volume, brightness, a focus timer, Guest mode, the follow-me camera, and CarPlay. Volume is the Mac's output. Brightness dims only this screen. The focus timer is a Pomodoro.
-
-Press and hold the screen to change the face: Photos, Modular, Typograph, Flow, Weather, Calendar, Days Together, Black, Island, and System 6 from 1988. On Island, pick 1988, 2002, or 2026. The frame around the eyes changes. Black-and-white pixels, then Aqua's blue jelly, then today's glass. The eyes stay the same.
-
-A few of the apps, the way they behave:
-
-- **Weather.** The sky moves. When it rains, rain falls on the screen. Forecasts come from Open-Meteo, from an approximate location.
-- **Lyrics.** Sing fills the screen. Music and Podcasts can show synced lyrics from LRCLIB. That lookup sends the title, the artist, and the duration. You can turn it off.
-- **A recipe.** Drag a page in, paste one, or copy one from the iPhone. It becomes steps in large type, readable from across the room. Tap a time in a step and a timer starts beside the eyes.
-- **Games** opens games installed on this Mac.
-- **Messages.** Reply by voice. The Mac turns speech into text. Before it sends, it reads the message aloud and waits. Reading needs Full Disk Access. Sending uses AppleScript. If delivery is not confirmed, HomePlay tells you and does not retry.
-- **FaceTime.** Pick a person on the pet. FaceTime on the Mac places the call. You press call.
-- **Home** shows a thermostat and cameras. Those need the HomePlay Home helper. This download does not include it. HomePlay explains why, then opens the Home app on the Mac.
-- **Find My** shows this Mac on an approximate map. Other devices, and Play Sound, open Find My on the Mac.
-- **Intercom.** Hold to talk, up to 30 seconds. Sound plays on the Mac, or on an AirPlay speaker you pick in Control Center. This is not HomePod Intercom.
-- **YouTube** plays audio only. Other video plays picture and sound.
-
-Page two also lists CarPlay, Timers, World Clock, Safari, Contacts, and the rest named in the [release notes](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.6). The full tour is on the [website](https://homeplay.aaronlau.me/en/2.0/).
-
-Widgets from the Mac desktop can sit on this Home Screen, including widgets that came from an iPhone.
-
-Each person has a Home Screen, a Look, playlists, and reminders. Switch from the avatar, or tell ClioTalk "I'm …".
-
-AirDrop to the Mac raises a card. You can send a photo, a web page, or a recipe to the iPhone. While CarPlay is connected, the iPhone blocks AirDrop, so HomePlay sends that item to you in Messages. In Control Center, Receive AirDrop pauses CarPlay. When the file arrives, you are back where you were.
-
-An idle iPhone or iPad can be a second HomeView. Turn it on under Settings, iPhone & iPad. Scan the code in Safari and type the one-time code. Traffic stays on the local network, and it is encrypted. A new device starts as a guest. This is off by default. The other device shows a web page, not an app. The Mac has to stay awake, and that device should not auto-lock.
+More apps (CarPlay, Timers, World Clock, Safari, Contacts) are listed in the [beta 6 release notes](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.6) and on the [2.0 website](https://homeplay.aaronlau.me/en/2.0/).
 
 ## ClioTalk asks first
 
-Press and hold the eyes, or hold F5, and speak. You can also swipe down from the top center. The Mac transcribes your speech. Only the text goes to the model.
+Swipe down from the top center, press and hold the eyes, or hold `F5` to speak. Your Mac transcribes your speech locally, and only the text is sent to the model:
 
-1. It listens. The audio stays in memory. It is not saved.
-2. It answers. An answer stays only after you tap Keep.
-3. It asks first. A message, a reminder, or an event in your name is read aloud. Say yes, and it sends.
+1. **It listens:** Audio stays in memory and is never saved to disk.
+2. **It answers:** Replies stay temporary unless you tap **Keep**.
+3. **It asks first:** Any message, reminder, or calendar event in your name is read aloud and sent only after you say yes.
 
-Store an Anthropic or DeepSeek key in the Keychain. You can also run a local model in LM Studio. On macOS 26 or later, you can use the on-device Apple Intelligence model. The cap starts at 5 US dollars a month. At the cap, ClioTalk stops. It does not keep spending.
+Store an Anthropic or DeepSeek API key in your Keychain, run a local model with LM Studio, or use Apple Intelligence's on-device model on macOS 26+. ClioTalk includes a monthly spending cap starting at \$5 USD and stops automatically when reached.
 
 ## Who is in front of the Mac
 
-Face recognition stays off until you turn on Follow Me and Recognise People. The Mac computes the face. HomePlay stores the feature numbers. It does not store a photo, and it does not write the face to a log.
+Face recognition stays off until you enable **Follow Me** and **Recognise People**. Your Mac computes general facial feature numbers locally without saving photos or writing faces to logs (these numbers are general image features, not a security lock).
 
-Those numbers are general image features. Do not use them as a lock.
+You can enroll up to six people, starting with the Mac's owner, by looking at the camera and turning your head slightly to each side. Guests and unrecognized faces see the default Home Screen, keeping Messages, Photos, and Calendars private to the owner.
 
-You can enroll six people. The first is the Mac's owner. Look at the camera, then turn your head a little to each side. A guest, and a face it does not know, sees the default Home Screen. Messages, photos, and calendars stay with the owner.
+## Why a screen on the desk
 
-## Limits in beta 6
+Mac already has notifications and desktop widgets, but notifications disappear and widgets hide behind open windows. HomePlay stays visible without pulling you out of what you are doing:
 
-Written for beta 6; the [beta 8 release notes](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8) list what that build still needs.
-
-- Liquid Glass, on-device speech, and on-device models need macOS 26 or later.
-- Cloud ClioTalk needs your own key.
-- FaceTime and Find My finish in the Mac apps with those names.
-- The paired iPhone or iPad shows a web page. The Mac has to stay awake.
-- HomePlay draws its own interface. The CarPlay picture comes from your iPhone.
-
-## Privacy
-
-There is no account. HomePlay does not report how you use it. A feature contacts the network only after you turn that feature on.
-
-- The 1.0 Weather face sends an approximate location to Open-Meteo.
-- ClioTalk sends the transcript to the model you selected.
-- Lyrics lookup sends the title, the artist, and the duration to LRCLIB. You can turn that lookup off.
-
-HomePlay asks for each permission when the feature needs it.
-
-| Permission | HomePlay asks when | If you refuse |
+| | Where updates go | Getting back to work |
 |---|---|---|
-| Camera | You turn on Follow Me or Room Light | The pet still runs |
-| Microphone | You start a CarPlay call or ClioTalk | CarPlay picture and touch still work |
-| Bluetooth | You pair an iPhone for the first time | USB still works |
-| Local Network | HomePlay receives the CarPlay picture | CarPlay cannot connect |
-| Location, approximate | The Weather face opens the first time | Weather shows the last city, or nothing |
-| Calendar | You turn on the Calendar face | The other faces still work |
-| Automation | You turn on Mac Now Playing | The other features still work |
-| Full Disk Access | HomePlay reads Messages | Messages stay unread |
+| Notification | A banner, then gone | Open the app |
+| Widget | On the desktop, behind windows | Click through to find it |
+| HomePlay | A dedicated screen in view | Glance, act, return |
 
-The camera stays on this Mac. Frames are not saved and not uploaded. For wireless CarPlay, type the Wi-Fi name and password once in the menu. HomePlay stores them in a local file, mode 0600. It does not read them from the system Keychain. The ClioTalk key is the key you paste in. That key is stored in the Keychain.
+Microsoft Research explored this idea in 2001 with Sideshow ([2001 report](https://www.microsoft.com/en-us/research/publication/sideshow-providing-peripheral-awareness-of-important-information/), [CSCW 2002 paper](https://www.microsoft.com/en-us/research/publication/designing-and-deploying-an-information-awareness-interface-2/)). Instead of a sidebar, HomePlay puts that always-on glanceable screen on your desk—and lets an idle iPhone or iPad act as a second SideShow. You can read more about how widgets moved from Dashboard back to the desktop in [A History of Widgets](https://homeplay.aaronlau.me/en/history/).
 
-## Build 1.0 from source
+## Privacy & Permissions
 
-The `main` branch builds 1.0: the desk pet and the CarPlay receiver. That build matches 1.0.6. To build 2.0, check out the [`beta`](https://github.com/surfine/HomePlay/tree/beta) branch; the steps are the same.
+HomePlay has no accounts and sends no telemetry. Network requests happen only when you enable a feature: Weather sends an approximate location to Open-Meteo, ClioTalk sends transcripts to your chosen model, and Lyrics sends track title, artist, and duration to LRCLIB (which you can disable).
 
-You need macOS 14 or later, and the Swift 6 toolchain. This source does not include Apple's HomeView USDZ. Put `apple-homeview.usdz` in `Sources/homeplay-pet/Resources/`. Without that file, the body does not load. The signed app already includes it.
+| Permission | When it is requested | If you decline |
+|---|---|---|
+| Camera | Enabling Follow Me or Room Light | The pet runs normally |
+| Microphone | Starting a CarPlay call or ClioTalk | CarPlay display and touch still work |
+| Bluetooth | First-time iPhone pairing | USB still works |
+| Local Network | Receiving the CarPlay video stream | CarPlay cannot connect |
+| Approximate Location | Opening the Weather face for the first time | Shows the last city or stays blank |
+| Calendar | Enabling the Calendar face | Other faces still work |
+| Automation | Enabling Mac Now Playing | Other features still work |
+| Full Disk Access | Reading Messages | Messages remain unread |
 
-The build links libopus and libspeexdsp. Those libraries decode CarPlay phone and Siri audio, and they cancel echo on the uplink. Install them with `brew install opus speexdsp`. `HOMEPLAY_OPUS_LIB` and `HOMEPLAY_SPEEX_LIB` can point at your own static libraries.
+Camera frames stay on your Mac and are never saved or uploaded. Wireless CarPlay Wi-Fi credentials are stored locally with `0600` permissions without reading the system Keychain, while your ClioTalk API key is stored in the Keychain.
+
+## Current limits (2.0 beta)
+
+See the [beta 8 release notes](https://github.com/surfine/HomePlay/releases/tag/v2.0.0-beta.8) for the latest status. Currently:
+- Liquid Glass, on-device speech, and on-device models require macOS 26 or later.
+- Cloud ClioTalk requires your own API key.
+- FaceTime and Find My hand off to their Mac apps; paired iPhones/iPads run as a web page and require the Mac to stay awake.
+- HomePlay renders its own UI, while the CarPlay stream comes directly from your iPhone.
+
+## Build from source
+
+`main` builds 1.0 (matching 1.0.6); check out the [`beta`](https://github.com/surfine/HomePlay/tree/beta) branch for 2.0 using the same steps.
+
+You need macOS 14+, the Swift 6 toolchain, and `opus` / `speexdsp` (`brew install opus speexdsp`, or set `HOMEPLAY_OPUS_LIB` and `HOMEPLAY_SPEEX_LIB` to your own static libraries). This source snapshot does **not** include Apple's HomeView USDZ; place `apple-homeview.usdz` in `Sources/homeplay-pet/Resources/` for the 3D body to load (the signed release already bundles it).
 
 ```sh
 swift build -c release
@@ -178,48 +134,33 @@ $B/homeplay-pet --endpoint ws://127.0.0.1:8788
 $B/session-tests && $B/iap2-offline-tests
 ```
 
-CarPlay from a source build needs `identity.pk8` and `certificate.p7b`. Pass them with `--identity-dir <dir>`, or set `HOMEPLAY_IDENTITY_DIR`. The pet alone does not need an identity. `--source window` and `--source h264` do not need one either. The tools do not print or upload the identity.
+Running CarPlay from a source build requires `identity.pk8` and `certificate.p7b` via `--identity-dir <dir>` or `HOMEPLAY_IDENTITY_DIR` (you are responsible for their source and usage rights). The pet alone, `--source window`, and `--source h264` do not need an identity, and the tools never print or upload it.
 
 | Target | What it builds |
 |---|---|
-| `homeplay-pet` | The 3D pet. RealityKit loads the Apple USDZ. The screen shows the receiver, and touch goes back. |
-| `homeplay-receiver` | The receiver: `auto`, `wireless`, `usb`, `window`, `h264`. `auto` tries USB, then wireless. |
-| `homeplay-verify` | Connects as a client and writes one frame to PNG. |
-| `session-tests`, `iap2-offline-tests` | Offline tests for the session and for iAP2. |
+| `homeplay-pet` | 3D RealityKit pet that displays the receiver stream and forwards touch input |
+| `homeplay-receiver` | CarPlay receiver supporting `auto` (USB then wireless), `wireless`, `usb`, `window`, and `h264` |
+| `homeplay-verify` | Test client that connects to the receiver and writes one decoded frame to PNG |
+| `session-tests`, `iap2-offline-tests` | Offline test suites for session control and iAP2 |
 
-Pass `--style` and `--face` to `homeplay-pet`. The eyes have ten expressions. Each expression has its own silhouette.
+You can pass `--style` (`island`, `photos`, `modular`, `analog`, `flow`, `weather`, `calendar`, `growth`, `black`, `system6`) and `--face` (`idle`, `happy`, `love`, `wink`, `thinking`, `annoyed`, `surprised`, `worried`, `sleepy`, `asleep`) directly to `homeplay-pet`.
 
-`--style` accepts:
-
-- Island
-- Photos
-- Modular
-- Typograph
-- Flow
-- Weather
-- Calendar
-- Days Together
-- Black
-- System 6
-
-The signed app includes a public experimental accessory identity. CarPlay works after you install that app. This source snapshot does not include the identity. If you build CarPlay yourself, bring your own `identity.pk8` and `certificate.p7b`. You are responsible for their source and for whether you may use them.
+### Documentation
 
 | Document | What it covers |
 |---|---|
-| [Wireless pairing](docs/wireless.md) | The iAP2 handshake, the Wi-Fi credential, and what to check when pairing fails |
-| [Performance](docs/performance.md) | The render loop, idle behavior, and power measurements |
-| [Room light](docs/room-light.md) | The optional light estimate from the camera |
-| [HomeView study](docs/homeview-study.md) | Proportions, and the structure of the official USDZ |
-| [CarPlay notes](docs/carplay-best-practices.md) | How the receiver behaves, including edge cases |
+| [Wireless pairing](docs/wireless.md) | iAP2 handshake, Wi-Fi credentials, and troubleshooting |
+| [Performance](docs/performance.md) | Render loop, idle behavior, and power measurements |
+| [Room light](docs/room-light.md) | Optional camera-based ambient light estimation |
+| [HomeView study](docs/homeview-study.md) | Proportions and official USDZ structure |
+| [CarPlay notes](docs/carplay-best-practices.md) | Receiver behavior and edge cases |
 
-[`docs/evidence/`](docs/evidence/) and [`docs/design-drafts/`](docs/design-drafts/) are earlier studies. They are not shots of the current app.
+[`docs/evidence/`](docs/evidence/) and [`docs/design-drafts/`](docs/design-drafts/) are earlier studies rather than current screenshots.
 
 ## License
 
-GPL-3.0-or-later. See [`LICENSE`](LICENSE). The CarPlay session control was written again in Swift, following what MacPlay and LIVI do. Credits are in [`NOTICE`](NOTICE).
+GPL-3.0-or-later (see [`LICENSE`](LICENSE)). CarPlay session control was rewritten in Swift following MacPlay and LIVI, with credits in [`NOTICE`](NOTICE).
 
-HomePlay is a personal project. It is not affiliated with, endorsed by, or certified by Apple Inc. CarPlay and HomeView are trademarks of Apple Inc.
+HomePlay is a personal project and is not affiliated with, endorsed by, or certified by Apple Inc. CarPlay and HomeView are trademarks of Apple Inc.
 
-Each publish of this repository is one snapshot commit. [Open an issue](https://github.com/surfine/HomePlay/issues) with the macOS version, the HomePlay version, and the steps that failed.
-
-If a screen should stay on the desk, [star HomePlay](https://github.com/surfine/HomePlay). It helps the next person find it.
+Each publish to this repository is a single snapshot commit. If you hit a bug, please [open an issue](https://github.com/surfine/HomePlay/issues) with your macOS version, HomePlay version, and steps to reproduce.
