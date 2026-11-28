@@ -1,8 +1,8 @@
 <div align="center">
   <img src="assets/github/hero-v2.gif" alt="HomePlay：从眼睛特写拉远到 Mac 桌面上的一台小 HomeView" width="720">
   <h1>HomePlay</h1>
-  <p><strong>它会看着你，并将 CarPlay 带到 Mac 上。</strong></p>
-  <p>把 HomeView 做成 Mac 上的桌宠，让你在实体发售之前，率先体验 HomeView software 的交互。</p>
+  <p><strong>它会看着你，也能在 Mac 上用 CarPlay。</strong></p>
+  <p>把 HomeView 做成 Mac 上的桌宠，在 Mac 上就能先用 HomeView 的界面。</p>
   <p><a href="README.en.md">English</a> · <a href="https://homeplay.aaronlau.me/zh-hans/">产品页面</a></p>
   <p>
     <a href="https://github.com/surfine/HomePlay/releases/latest"><img src="https://img.shields.io/github/v/release/surfine/HomePlay?label=download&style=flat-square" alt="最新版本"></a>
@@ -21,7 +21,7 @@
 
 一台放在 Mac 桌面上的 HomeView。它有一双会看你的眼睛；用力按一下屏幕，它就变成 iPhone 的 CarPlay。
 
-- **它会看着你。** 一双 👀，十种表情：你靠近，它好奇地看过来；指针停在它身上，它笑眯眯；深夜放着不管，它会打瞌睡。眼睛住在一颗胶囊里，胶囊跟着表盘的年代换材质：纯黑、黑透或 Liquid Glass。
+- **它会看着你。** 一双眼睛，十种表情：你靠近，它好奇地看过来；指针停在它身上，它笑眯眯；深夜放着不管，它会打瞌睡。眼睛住在一颗胶囊里，胶囊跟着表盘的年代换材质：纯黑、黑透或 Liquid Glass。
 - **11 款表盘。** 照 HomeView 官方的版式做：岛、照片、模块、Typograph（可换浮雕）、Flow、天气、日历、陪伴的痕迹、黑色、System 6（三种版式），还有照 CarPlay 仪表语言画的「仪表」（这台 Mac 的负载、电量、温度，三种版式）。大时间是系统的 Liquid Glass，字体和颜色可以像 iOS 27 锁定屏幕那样自己调。
 - **用力按，就是 CarPlay。** 第一次插线，之后无线。iPhone 把真正的 CarPlay 画面和声音传到这台小屏幕，你在上面点，就像在车上点。按住 F5，直接和 iPhone 的 Siri 说话。
 - **顺手的小工具。** 番茄钟、正在播放、电量、下一个日程；F7–F9 媒体键切歌，窗口可以置顶，当成 iPhone 曲库的迷你播放器。
@@ -36,17 +36,17 @@
 |:---:|:---:|
 | <img src="assets/github/styles-v3.webp" alt="HomePlay 的十款表盘：岛、照片、模块、Typograph、Flow、天气、日历、陪伴的痕迹、黑色与 System 6" width="100%"> | <img src="assets/github/faces-v2.webp" alt="同一双眼睛做出的十种表情" width="100%"> |
 
-## 第一次用，三步
+## 第一次用，三个步骤
 
-**需求：** macOS 14 及以上、Apple 芯片。
+需要 macOS 14 及以上和 Apple 芯片。
 
 1. [**下载 HomePlay-macOS-arm64.zip**](https://github.com/surfine/HomePlay/releases/latest/download/HomePlay-macOS-arm64.zip)，解压，把 `HomePlay.app` 拖进「应用程序」，打开。
 2. 用数据线把 iPhone 连到 Mac 一次，在 iPhone 上点「信任」和「配对」。
-3. 用力按桌宠的屏幕，进入 CarPlay。之后拔掉线，它会自己用无线连接；第一次没切过去的话，在 iPhone 的控制中心把 Wi-Fi 关掉再打开一次。
+3. 用力按桌宠的屏幕，进入 CarPlay。之后拔掉线，它会自己用无线连接。如果第一次没切过去，在 iPhone 的控制中心把 Wi-Fi 关掉再打开一次。
 
 App 有 Developer ID 签名并通过 Apple 公证，解压后直接打开。想核对下载文件：[`HomePlay-macOS-arm64.zip.sha256`](https://github.com/surfine/HomePlay/releases/latest/download/HomePlay-macOS-arm64.zip.sha256)，`shasum -a 256 -c HomePlay-macOS-arm64.zip.sha256`。
 
-**目前只在这两台 iPhone 上测过：** iOS 15 的 iPhone SE（第 1 代，Lightning）和 iOS 27 的 iPhone 18 Pro（USB-C）。其他机型欢迎反馈。
+目前只在 iOS 15 的 iPhone SE（第 1 代，Lightning）和 iOS 27 的 iPhone 18 Pro（USB-C）上测过。其他机型欢迎反馈。
 
 ## 怎么操作
 
@@ -61,7 +61,7 @@ App 有 Developer ID 签名并通过 Apple 公证，解压后直接打开。想�
 | 拆开看看 | 双指轻点两下 |
 | 设置 | 右键，或 ⌘, |
 
-## 🧑🏻‍💻 开发者的话
+## 开发者的话
 
 > “👀”是我很喜欢的一个 emoji，可以用来表达兴奋和期待。唐老鸭是我最喜爱的卡通角色之一，一双灵动的大眼睛，呆萌呆萌的，可爱极了。
 >
@@ -79,7 +79,7 @@ App 有 Developer ID 签名并通过 Apple 公证，解压后直接打开。想�
 
 [完整 Release notes](https://github.com/surfine/HomePlay/releases/latest)
 
-**下一步：HomePlay 2.0 Preview** —— 主画面、计时器与闹钟、食谱、家庭，以及自备 API 金钥（Anthropic／DeepSeek）的语音助手 ClioTalk。
+**下一步：HomePlay 2.0 Preview。** 包含主画面、计时器与闹钟、食谱、家庭，以及自备 API 密钥（Anthropic／DeepSeek）的语音助手 ClioTalk。
 
 ## 隐私与权限
 
@@ -117,9 +117,9 @@ $B/session-tests && $B/iap2-offline-tests
 
 | 目标 | 是什么 |
 |---|---|
-| `homeplay-pet` | 3D 桌宠（RealityKit + Apple USDZ），屏幕接接收器直播，触控回传 |
+| `homeplay-pet` | 3D 桌宠（RealityKit + Apple USDZ），屏幕显示接收器传来的画面，并把触控传回去 |
 | `homeplay-receiver` | 接收器：`auto`（有线／无线）、`wireless`、`usb`、`window`、`h264` |
-| `homeplay-verify` | 扮成客户端连接收器，解出一帧存 PNG |
+| `homeplay-verify` | 模拟客户端连上接收器，解出一帧并存成 PNG |
 | `session-tests` / `iap2-offline-tests` | 会话层与 iAP2 的离线测试 |
 
 ## 文档
@@ -136,7 +136,7 @@ $B/session-tests && $B/iap2-offline-tests
 
 ## 配件身份（只限源代码编译）
 
-签名的 Release 已内置公开实验性配件身份，安装后即可使用，不需要另外准备文件。公开的源代码快照不包含这个身份。自己从源代码编译且要用 CarPlay 时，请自备 `identity.pk8` 与 `certificate.p7b`；来源与合法性由用户自行负责。工具不会打印身份内容。
+签名的 Release 已内置公开实验性配件身份，装好就能用，不需要另外准备文件。公开的源代码快照不包含这个身份。自己从源代码编译且要用 CarPlay 时，请自备 `identity.pk8` 与 `certificate.p7b`；来源与合法性由用户自行负责。工具不会打印身份内容。
 
 ## 致谢与授权
 

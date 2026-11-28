@@ -21,7 +21,7 @@ This `beta` branch is the 2.0 beta source. For what 2.0 does and the download, s
 
 A HomeView that lives on your Mac’s desktop. It has a pair of eyes that watch you, and one firm press turns it into your iPhone’s CarPlay.
 
-- **It watches you.** One pair of 👀, ten expressions. Come closer and it looks over, curious. Rest your pointer on it and it smiles. Leave it alone late at night and it dozes off. The eyes live in a capsule that matches the face’s era: solid black, smoked, or Liquid Glass.
+- **It watches you.** One pair of eyes, ten expressions. Come closer and it looks over, curious. Rest your pointer on it and it smiles. Leave it alone late at night and it dozes off. The eyes live in a capsule that matches the face’s era: solid black, smoked, or Liquid Glass.
 - **11 faces.** Laid out like Apple’s HomeView faces: Island, Photos, Modular, Typograph (with an Embossed option), Flow, Weather, Calendar, Days Together, Black, System 6 (three layouts), and Gauges, drawn in CarPlay’s instrument-cluster style from this Mac’s load, battery and temperature (three layouts). The big time is the system’s own Liquid Glass, and you can pick its font and color the way you do on the iOS 27 Lock Screen.
 - **Press firmly for CarPlay.** Plug in once, then it’s wireless. Your iPhone sends real CarPlay video and sound to the little screen, and tapping it works like tapping the screen in a car. Hold F5 to talk to your iPhone’s Siri.
 - **Handy extras.** Focus timer, Now Playing, battery and your next event. F7–F9 skip tracks, and the window can float on top like a mini player for your iPhone’s library.
@@ -36,9 +36,9 @@ A HomeView that lives on your Mac’s desktop. It has a pair of eyes that watch 
 |:---:|:---:|
 | <img src="assets/github/styles-v3.webp" alt="HomePlay faces, ten of them: Island, Photos, Modular, Typograph, Flow, Weather, Calendar, Days Together, Black and System 6" width="100%"> | <img src="assets/github/faces-v2.webp" alt="Ten expressions made from the same pair of eyes" width="100%"> |
 
-## First time: three steps
+## First time, in three steps
 
-**Requires** macOS 14 or later on Apple silicon.
+Requires macOS 14 or later on Apple silicon.
 
 1. [**Download HomePlay-macOS-arm64.zip**](https://github.com/surfine/HomePlay/releases/latest/download/HomePlay-macOS-arm64.zip), unzip, drag `HomePlay.app` into Applications and open it.
 2. Connect your iPhone to the Mac with a cable once, then tap Trust and Pair on the iPhone.
@@ -46,7 +46,7 @@ A HomeView that lives on your Mac’s desktop. It has a pair of eyes that watch 
 
 The app is signed with a Developer ID and notarized by Apple, so it opens straight away. To check the download: [`HomePlay-macOS-arm64.zip.sha256`](https://github.com/surfine/HomePlay/releases/latest/download/HomePlay-macOS-arm64.zip.sha256), `shasum -a 256 -c HomePlay-macOS-arm64.zip.sha256`.
 
-**Tested so far on two iPhones only:** an iPhone SE (1st generation, Lightning) on iOS 15 and an iPhone 18 Pro (USB-C) on iOS 27. Reports from other models are welcome.
+Tested so far on an iPhone SE (1st generation, Lightning) on iOS 15 and an iPhone 18 Pro (USB-C) on iOS 27. Reports from other models are welcome.
 
 ## How to use it
 
@@ -61,7 +61,7 @@ The app is signed with a Developer ID and notarized by Apple, so it opens straig
 | Take it apart | Double-tap with two fingers |
 | Settings | Right-click, or ⌘, |
 
-## 🧑🏻‍💻 From the developer
+## From the developer
 
 > 👀 is one of my favorite emoji, for excitement and anticipation. Donald Duck is one of my favorite cartoon characters too: big lively eyes, a bit goofy, adorable.
 >
@@ -79,7 +79,7 @@ The app is signed with a Developer ID and notarized by Apple, so it opens straig
 
 [Full release notes](https://github.com/surfine/HomePlay/releases/latest)
 
-**Next: HomePlay 2.0 Preview** — a Home Screen, timers and alarms, recipes, Home, and ClioTalk, a voice assistant that uses your own Anthropic or DeepSeek API key.
+**Next is HomePlay 2.0 Preview.** It adds a Home Screen, timers and alarms, recipes, Home, and ClioTalk, a voice assistant that uses your own Anthropic or DeepSeek API key.
 
 ## Privacy and permissions
 
@@ -136,7 +136,7 @@ Historical renders and design drafts live in [`docs/evidence/`](docs/evidence/) 
 
 ## Identity (source builds only)
 
-The signed release bundles a public experimental accessory identity, so CarPlay works out of the box and the user does not need to prepare any identity file. The public source snapshot does not include that identity. If you build from source and want CarPlay, provide your own `identity.pk8` and `certificate.p7b`; legality and provenance are your responsibility. The tools never print identity contents.
+The signed release bundles a public experimental accessory identity, so CarPlay works right away and you do not need to prepare any identity file. The public source snapshot does not include that identity. If you build from source and want CarPlay, provide your own `identity.pk8` and `certificate.p7b`; legality and provenance are your responsibility. The tools never print identity contents.
 
 ## Credits and license
 
