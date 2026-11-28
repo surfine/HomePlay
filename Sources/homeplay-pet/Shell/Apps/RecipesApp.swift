@@ -349,8 +349,10 @@ final class RecipesApp: PetApp {
 
     /// 玻璃按鈕裡「符號＋字」置中
     private func bigLabel(_ g: CGContext, _ face: Face, _ r: CGRect, symbol: String?, text: String, color: NSColor = .white) {
-        let f = HPComponents.sf(34, weight: .medium)
-        let t = Face.clipped(text, f, r.width - (symbol == nil ? 40 : 120))
+        // 可用寬＝按鈕寬－左右各 20－（有圖示時）圖示 40＋間距 14；放不下先縮字（最小 0.7 倍），還不夠才加刪節號（英文「Previous」不再變「Previ…」）
+        let room = r.width - 40 - (symbol == nil ? 0 : 54)
+        let f = HPComponents.fitted(text, size: 34, weight: .medium, maxWidth: room)
+        let t = Face.clipped(text, f, room)
         let w = Typo.width(t, f) + (symbol == nil ? 0 : 54)
         var x = r.midX - w / 2
         if let symbol {

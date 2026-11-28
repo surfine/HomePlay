@@ -20,26 +20,26 @@ import CoreImage
 import Metal
 import MetalPerformanceShaders
 
-/// 大數字玻璃用哪條路：system＝現行（SystemGlass .portraitFrosted）、sdf＝這個檔案
+/// 大數字玻璃用哪條路：system＝現行（SystemGlass .portraitFrosted）、sdf＝這個檔案、native＝系統 NSGlassEffectView 的 Clear（iOS 27 校準，NativeGlass）
 enum NumeralGlassMode: String {
-    case system, sdf
+    case system, sdf, native
     nonisolated(unsafe) static var override: NumeralGlassMode?
     static let defaultsKey = "HomePlayNumeralGlass"
     static var current: NumeralGlassMode {
-        override ?? UserDefaults.standard.string(forKey: defaultsKey).flatMap(NumeralGlassMode.init(rawValue:)) ?? .sdf   // 拍板 2026-11-07：SDF 轉正；偏好或旗標可切回 system
+        override ?? UserDefaults.standard.string(forKey: defaultsKey).flatMap(NumeralGlassMode.init(rawValue:)) ?? .native   // 拍板 2026-11-19：系統 NSGlassEffectView Clear（iOS 27 校準）；偏好或旗標可切回 sdf／system
     }
 }
 
 /// 一組大數字最後怎麼畫（純函式，自檢用）
 enum NumeralGlassRoute: Equatable {
-    case solid, frostedSolid, system, sdf
+    case solid, frostedSolid, system, sdf, native
 
     static func decide(mode: NumeralGlassMode, look: ClockLook, materialLookLinked: Bool,
                        reduceTransparency: Bool, reduceMotion: Bool, increaseContrast: Bool) -> NumeralGlassRoute {
         switch mode {
-        case .system:   // 現行規則，一字不改
+        case .system, .native:   // 現行規則，一字不改；native 只換玻璃的畫法
             return HPNumeralGlass.usesGlass(look: look, materialLookLinked: materialLookLinked,
-                                            reduceTransparency: reduceTransparency, reduceMotion: reduceMotion) ? .system : .solid
+                                            reduceTransparency: reduceTransparency, reduceMotion: reduceMotion) ? (mode == .native ? .native : .system) : .solid
         case .sdf:
             guard !increaseContrast,
                   HPNumeralGlass.usesGlass(look: look, materialLookLinked: materialLookLinked, reduceTransparency: false, reduceMotion: reduceMotion)
@@ -278,7 +278,7 @@ final class GlyphGlass {
 
 enum GlyphGlassSelfTest {
     static func run(_ check: (Bool, String) -> Void) {
-        // 路由：預設 sdf（拍板 2026-11-07）；sdf 下增加對比退實色、減少透明度退霧面實色，system 保留原路
+        // 路由：預設 native（拍板 2026-11-19）；sdf 下增加對比退實色、減少透明度退霧面實色，system 保留原路
         var colored = ClockLook(); colored.swatch = .blueOrange; colored.glass = true
         func r(_ m: NumeralGlassMode, rt: Bool = false, rm: Bool = false, ic: Bool = false) -> NumeralGlassRoute {
             NumeralGlassRoute.decide(mode: m, look: colored, materialLookLinked: false, reduceTransparency: rt, reduceMotion: rm, increaseContrast: ic)
@@ -287,8 +287,9 @@ enum GlyphGlassSelfTest {
         NumeralGlassMode.override = nil
         let defaultMode = UserDefaults.standard.string(forKey: NumeralGlassMode.defaultsKey) == nil ? NumeralGlassMode.current : .system
         NumeralGlassMode.override = savedOverride
-        check(defaultMode == .sdf && r(.system) == .system && r(.system, ic: true) == .system && r(.system, rt: true) == .solid,
-              "SDF 玻璃字：預設走 SDF，現行規則保留可切回")   // l10n-ignore
+        check(defaultMode == .native && r(.native) == .native && r(.native, rt: true) == .solid
+              && r(.system) == .system && r(.system, ic: true) == .system && r(.system, rt: true) == .solid,
+              "玻璃大數字：預設走系統 Clear（native），減少透明度退實色，system／sdf 保留可切回")   // l10n-ignore
         check(r(.sdf) == .sdf && r(.sdf, ic: true) == .solid && r(.sdf, rt: true) == .frostedSolid && r(.sdf, rm: true) == .solid
               && r(.sdf, rt: true, ic: true) == .solid,
               "SDF 玻璃字：增加對比退實色、減少透明度退霧面實色、減少動態效果退實色")   // l10n-ignore

@@ -42,8 +42,14 @@ const ship = tracked.filter((p) => included(p) && !excluded(p));
 // 2. 建快照：git archive 只取要的路徑，再放覆蓋檔
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
-const tar = execFileSync("git", ["archive", "--format=tar", ref, "--", ...ship], { cwd: root, maxBuffer: 1 << 30 });
-execFileSync("tar", ["-x", "-C", out], { input: tar });
+const tarPath = path.join(out, "..", `public-snapshot-${process.pid}.tar`);
+try {
+  // 先寫成檔案再解開：v2 的檔案量大，直接把整個 tar 當 stdin 灌給 tar 會在 runner 上 EPIPE。
+  execFileSync("git", ["archive", "--format=tar", `--output=${tarPath}`, ref, "--", ...ship], { cwd: root });
+  execFileSync("tar", ["-x", "-f", tarPath, "-C", out]);
+} finally {
+  rmSync(tarPath, { force: true });
+}
 for (const [dst, src] of Object.entries(M.overlays)) {
   if (!tracked.includes(src)) fail(`覆蓋檔 ${src} 還沒提交`);
   mkdirSync(path.dirname(path.join(out, dst)), { recursive: true });

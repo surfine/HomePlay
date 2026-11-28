@@ -88,9 +88,9 @@ enum LiveActivitySelftest {
               && m.pill.width == max(S.height, 38 + 2 * S.minimalPad) && abs(mSpan.midX - 512) < 0.01 && abs(m.trailing.midX - m.pill.midX) < 0.01
               && m.trailing.width == 38 && m.pill.maxY < greetingTop && m.pill.minY == 46,
               "Live Activity minimal：整組（主＋分離）置中；每顆寬度跟著內容（圓形或橢圓），沒有留空")   // l10n-ignore：selftest 訊息
-        // expanded：上緣＝膠囊上緣（沒有額頭）、左右貼內容邊線（shell-layout.md 第 6 節）、跟螢幕同心、高度照內容
+        // expanded：上緣＝膠囊上緣（沒有額頭）、左右離邊等於上緣（四邊等距，圓角跟螢幕真的同心）、高度照內容
         let big = S.expandedRect(height: S.expandedHeight(.timer), top: 46)
-        check(big.minY == 46 && big.minX == HPGrid.Content.leading && big.maxX == HPGrid.Content.trailing && S.expandedRadius(big) <= Screen.concentric(inset: S.expandedInset)
+        check(big.minY == 46 && big.minX == 46 && big.maxX == Screen.side - 46 && S.expandedRadius(big) == Screen.concentric(inset: 46)
               && S.expandedHeight(.assistant) < S.expandedHeight(.timer) && S.expandedHeight(.music) > S.expandedHeight(.timer),
               "Live Activity expanded：上緣貼著膠囊、同心圓角、高度隨內容")   // l10n-ignore：selftest 訊息
 

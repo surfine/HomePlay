@@ -195,10 +195,11 @@ extension Face {
                                              reduceTransparency: env.reduceTransparency, reduceMotion: env.reduceMotion,
                                              increaseContrast: HPAccessibility.increaseContrast)
         switch route {
-        case .system, .sdf:
+        case .system, .sdf, .native:
             let luma = HPNumeralGlass.luma(tone)
             let tint = HPNumeralGlass.tint(color, base: look.glassTint, luma: luma, swatch: look.swatch)
             if route == .sdf, drawNumeralSDFGlass(g, shapes, clear: clear, frosted: frosted, tint: tint, luma: luma) { break }
+            if route == .native, drawNumeralNativeGlass(g, shapes, clear: clear, tint: tint) { break }
             // 先用 beta 1 的玻璃步驟（SystemGlass .portraitFrosted），系統零件不在才退回 shader
             if !drawNumeralSystemGlass(g, shapes, clear: clear, tint: tint) {
                 drawLiquidGlass(g, shapes, clear: clear, frosted: frosted, tint: tint)
@@ -233,6 +234,31 @@ extension Face {
         return true
     }
     nonisolated(unsafe) private static var numeralGlassCache: (key: String, image: CGImage, rect: CGRect)?
+
+    /// 系統玻璃的大數字：真的 NSGlassEffectView（Clear、iOS 27 校準檔）離屏畫，形狀是字形的距離場；裁在字形裡，字外照舊一圈柔和落影。
+    /// 回 false＝系統玻璃不可用（不在主執行緒、類別不在），呼叫端退回 SystemGlass
+    func drawNumeralNativeGlass(_ g: CGContext, _ shapes: [GlyphShape], clear: CGImage?, tint: NSColor?) -> Bool {
+        guard let clear, !shapes.isEmpty, NativeGlass.shared.available else { return false }
+        let path = CGMutablePath()
+        for s in shapes { path.addPath(s.path) }
+        let key = "native|\(shapes.map { "\($0.ink)" }.joined(separator: ";"))|\(ObjectIdentifier(clear).hashValue)|\(tint.map { "\($0)" } ?? "-")|\(Int(renderPixelScale * 100))"
+        let r: (image: CGImage, rect: CGRect)
+        if let hit = Self.numeralGlassCache, hit.key == key { r = (hit.image, hit.rect) } else {
+            // 整組數字合成一個形狀、一片玻璃：各字一片時外框互相重疊，後一片會把前一片的玻璃再折射一次（0 與 9 之間出現錯位直條）
+            let native = HPGlass.nativeShape(path)
+            let dark = BackdropProbe(clear).stats(native.rect).lum < 0.5
+            let q = NativeGlass.Request(shapes: [native], clear: true, dark: dark, tint: tint, press: HPGlass.restRim, presence: 1,
+                                        scale: renderPixelScale, platform: .iOS)
+            guard let out = NativeGlass.shared.render(q, backdrop: clear) else { return false }
+            r = out
+            Self.numeralGlassCache = (key, out.image, out.rect)
+        }
+        numeralShadow(g, path)
+        g.saveGState(); g.addPath(path); g.clip()
+        drawUpright(g, r.image, in: r.rect)
+        g.restoreGState()
+        return true
+    }
 
     /// SDF 玻璃字（實驗，Faces/GlyphGlass.swift）：字外的可讀性陰影隨底色亮度加深，再蓋玻璃。回 false＝GPU 不可用
     func drawNumeralSDFGlass(_ g: CGContext, _ shapes: [GlyphShape], clear: CGImage?, frosted: CGImage?, tint: NSColor?, luma: CGFloat) -> Bool {

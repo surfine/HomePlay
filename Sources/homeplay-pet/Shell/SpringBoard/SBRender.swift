@@ -988,7 +988,21 @@ extension Face {
                     drawSymbol(g, k?.symbol ?? "square.stack.3d.up.fill", in: ir.insetBy(dx: 16, dy: 16), color: .white)
                 }
                 let title = k?.title ?? L("sb.smartStack", "智能叠放")
-                drawLeft(g, Face.clipped(title, nf, r.width - 112), font: nf, x: ir.maxX + 18, y: r.midY + nf.capHeight / 2, color: .white)
+                // 名字放不下：先小縮（最小 0.85 倍）；還不夠就在空格處折成兩行（「World / Clock」），最後才加刪節號
+                let room = r.width - 112, tx = ir.maxX + 18
+                let one = HPType.fitted(title, size: nf.pointSize, weight: .semibold, maxWidth: room, minScale: 0.85)
+                if Typo.width(title, one) <= room {
+                    drawLeft(g, title, font: one, x: tx, y: r.midY + one.capHeight / 2, color: .white)
+                } else {
+                    let f2 = HPType.sf(26, .semibold), words = title.split(separator: " ").map(String.init)
+                    let cuts = (1..<max(1, words.count)).map { (words[..<$0].joined(separator: " "), words[$0...].joined(separator: " ")) }
+                    if let (a, b) = cuts.first(where: { Typo.width($0.0, f2) <= room && Typo.width($0.1, f2) <= room }) ?? cuts.last {
+                        drawLeft(g, Face.clipped(a, f2, room), font: f2, x: tx, y: r.midY - 4, color: .white)
+                        drawLeft(g, Face.clipped(b, f2, room), font: f2, x: tx, y: r.midY + f2.capHeight + 10, color: .white)
+                    } else {
+                        drawLeft(g, Face.clipped(title, one, room), font: one, x: tx, y: r.midY + one.capHeight / 2, color: .white)
+                    }
+                }
             }
             return
         }

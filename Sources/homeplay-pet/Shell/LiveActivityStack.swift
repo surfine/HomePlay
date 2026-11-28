@@ -128,15 +128,25 @@ enum LiveActivityStack {
         return Array(acts.prefix(maxShown - 1)) + [carPlayActivity()]
     }
 
-    /// 大卡：上緣＝膠囊上緣，左右貼內容邊線 98.5／925.5（shell-layout.md 第 6 節；原本離邊 46）；高度照內容。
-    /// 圓角仍照 expandedInset 算（同心的那個 46），外觀不變
+    /// 大卡：上緣＝膠囊上緣，左右離螢幕邊也是同一段距離——四邊等距，圓角才真的跟螢幕圓角同心（同一個圓心；2026-11-19
+    /// 使用者：注意圓角和同心圓。原本左右貼內容邊線 98.5、上緣卻只離 46，角弧跟螢幕角不同圓心）；高度照內容。
     static func expandedRect(height h: CGFloat, top: CGFloat) -> CGRect {
-        CGRect(x: HPGrid.Content.leading, y: top, width: HPGrid.Content.width, height: h)
+        CGRect(x: top, y: top, width: Screen.side - 2 * top, height: h)
     }
-    static func expandedRadius(_ r: CGRect) -> CGFloat { min(r.height / 2, Screen.concentric(inset: expandedInset)) }
-    /// 有動作列的 200；音樂多一條進度 236；沒有動作的（ClioTalk）矮成膠囊型 150
+    static func expandedRadius(_ r: CGRect) -> CGFloat { min(r.height / 2, Screen.concentric(inset: r.minX)) }
+    /// 有動作列的 200；音樂照 iOS 音樂的展開版三排（Music.height）；沒有動作的（ClioTalk）矮成膠囊型 150
     static func expandedHeight(_ k: LiveActivity.Kind) -> CGFloat {
-        switch k { case .music: return 236; case .assistant: return 150; default: return 200 }
+        switch k { case .music: return Music.height; case .assistant: return 150; default: return 200 }
+    }
+    /// 音樂的展開版（照 iOS 音樂的即時動態）：上排封面＋歌名／歌手＋音量條、中排進度與時間、下排三顆不加底的白色控制
+    enum Music {
+        static let pad: CGFloat = 52          // 四邊內距；封面圓角＝大卡圓角－內距（同心）
+        static let art: CGFloat = 116
+        static let progressGap: CGFloat = 44  // 封面下緣 → 進度列中線
+        static let controlsGap: CGFloat = 84  // 進度列中線 → 控制列中線
+        static let controlHalf: CGFloat = 30
+        static let controlStep: CGFloat = 176 // 三顆控制的中心距
+        static var height: CGFloat { pad + art + progressGap + controlsGap + controlHalf + pad - 8 }
     }
 
     // MARK: 狀態
@@ -355,7 +365,7 @@ extension Face {
         let big = S.expandedRect(height: S.expandedHeight(main.kind), top: r.minY)
         let body = Shell.lerp(r, big, min(1, e))
         let rad = r.height / 2 + (S.expandedRadius(big) - r.height / 2) * min(1, e)
-        laBody(g, body, radius: rad, key: main.accent, backdrop: backdrop)
+        laBody(g, body, radius: rad, key: main.accent, backdrop: backdrop, dim: 0.66 + 0.24 * min(1, e))   // 展開成大卡時壓暗到接近不透明（像 iOS 的島），背後的圖示不透上來搶眼
         // 分離的小藥丸：從膠囊右緣分出去；展開時收起
         let dAlpha = max(0, min(1, (t - 0.3) / 0.7)) * (1 - min(1, e * 2))
         for (i, d) in lay.detached.enumerated() where i + 1 < acts.count && dAlpha > 0.01 {
@@ -368,7 +378,7 @@ extension Face {
             S.hits.append((.minimal(i + 1), dr.insetBy(dx: -4, dy: min(0, (dr.height - 88) / 2))))
         }
         // compact／minimal 內容：展開時先淡出
-        let ca = max(0, min(1, (t - 0.3) / 0.7)) * max(0, 1 - e / 0.35)
+        let ca = max(0, min(1, (t - 0.3) / 0.7)) * max(0, 1 - e / 0.3)
         if ca > 0.01 {
             g.saveGState(); g.setAlpha(ca)
             if acts.count == 1, let lead = lay.leading {
@@ -380,23 +390,31 @@ extension Face {
             g.restoreGState()
         }
         S.hits.insert((.pill, r.insetBy(dx: -10, dy: min(0, (r.height - 88) / 2))), at: 0)
-        // 大卡內容：容器先長，內容後到
+        // 大卡內容：照最後的大卡排版，整塊跟著外框一起長（等比縮放到這一刻的外框、錨在上緣中點），不會只露出半個字；
+        // 跟 compact 內容交疊淡入（0.15 起，compact 0.3 才淡完，中間沒有空白的黑卡），裁在外框裡
         if let a = expandedAct {
-            let ea = max(0, min(1, (e - 0.55) / 0.45))
+            let ea = max(0, min(1, (e - 0.15) / 0.45))
             S.hits.append((.card, body))
             if ea > 0.01 {
-                g.saveGState(); g.setAlpha(ea)
-                laExpanded(g, a, in: body, now: now)
+                g.saveGState()
+                g.addPath(laPath(body, radius: rad)); g.clip()
+                g.setAlpha(ea)
+                let k = min(1, min(body.width / big.width, body.height / big.height))
+                g.translateBy(x: body.midX, y: body.minY); g.scaleBy(x: k, y: k); g.translateBy(x: -big.midX, y: -big.minY)
+                laExpanded(g, a, in: big, now: now)
                 g.restoreGState()
             }
         }
     }
 
     /// 膠囊／大卡本體：材質跟著年代；外圈 key line 用活動主色
-    private func laBody(_ g: CGContext, _ rect: CGRect, radius: CGFloat, key: NSColor, backdrop: CGImage?) {
-        let path = radius >= rect.height / 2 - 0.5
+    private func laPath(_ rect: CGRect, radius: CGFloat) -> CGPath {
+        radius >= rect.height / 2 - 0.5
             ? CGPath(roundedRect: rect, cornerWidth: rect.height / 2, cornerHeight: rect.height / 2, transform: nil)
             : continuousRoundedRect(rect, radius: radius)
+    }
+    private func laBody(_ g: CGContext, _ rect: CGRect, radius: CGFloat, key: NSColor, backdrop: CGImage?, dim: CGFloat = 0.66) {
+        let path = laPath(rect, radius: radius)
         g.saveGState()
         g.setShadow(offset: CGSize(width: 0, height: 6), blur: 22, color: NSColor(white: 0, alpha: 0.28).cgColor)
         g.addPath(path); g.setFillColor(NSColor.black.cgColor); g.fillPath()
@@ -406,7 +424,7 @@ extension Face {
             // 深色玻璃：底下模糊透上來、壓暗到字看得清；頂部一道內光
             g.saveGState(); g.addPath(path); g.clip()
             drawUpright(g, blur.image, in: blur.rect)
-            g.setFillColor(NSColor(white: 0.02, alpha: 0.66).cgColor); g.fill(rect)
+            g.setFillColor(NSColor(white: 0.02, alpha: dim).cgColor); g.fill(rect)
             let glow = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
                                   colors: [NSColor(white: 1, alpha: 0.10).cgColor, NSColor(white: 1, alpha: 0).cgColor] as CFArray, locations: [0, 1])!
             g.drawLinearGradient(glow, start: CGPoint(x: 0, y: rect.minY), end: CGPoint(x: 0, y: rect.minY + min(40, rect.height * 0.4)), options: [])
@@ -533,6 +551,7 @@ extension Face {
     /// 大卡：頂列＝compact 的放大版（左 leading＋App 名、右 trailing），下面標題與動作
     private func laExpanded(_ g: CGContext, _ a: LiveActivity, in R: CGRect, now: Double) {
         typealias S = LiveActivityStack
+        if a.kind == .music { laExpandedMusic(g, a, in: R, now: now); return }
         let cy = R.minY + S.height / 2, side: CGFloat = 36
         let eyesL = 512 - S.gap
         // 左上：leading＋App 名（到中線前留 gap）
@@ -619,6 +638,57 @@ extension Face {
             g.addPath(CGPath(roundedRect: bar, cornerWidth: 4, cornerHeight: 4, transform: nil)); g.setFillColor(NSColor(white: 1, alpha: 0.2).cgColor); g.fillPath()
             let done = CGRect(x: bar.minX, y: bar.minY, width: bar.width * CGFloat(max(0, min(1, a.progress ?? 0))), height: bar.height)
             g.addPath(CGPath(roundedRect: done, cornerWidth: 4, cornerHeight: 4, transform: nil)); g.setFillColor(NSColor.white.cgColor); g.fillPath()
+        }
+    }
+
+    /// 音樂的大卡（照 iOS 音樂的即時動態展開版）：
+    /// 上排＝封面（左上，圓角跟大卡同心）＋歌名／歌手＋音量條（右，跟 compact 的左右位置一致）；
+    /// 中排＝已播放 · 進度條 · −剩餘；下排＝上一首／播放暫停／下一首，置中、白色、不加底（官方正在播放同一套）
+    private func laExpandedMusic(_ g: CGContext, _ a: LiveActivity, in R: CGRect, now: Double) {
+        typealias M = LiveActivityStack.Music
+        let p = M.pad
+        let art = CGRect(x: R.minX + p, y: R.minY + p, width: M.art, height: M.art)
+        let artRadius = HPTokens.Radius.concentric(parent: LiveActivityStack.expandedRadius(R), padding: p)
+        g.saveGState(); g.addPath(continuousRoundedRect(art, radius: artRadius)); g.clip()
+        if let img = NowPlayingPage.shared.artwork(face: self) { drawUpright(g, img, in: art) }
+        else { g.setFillColor(a.accent.cgColor); g.fill(art); drawSymbol(g, "music.note", in: art.insetBy(dx: M.art * 0.28, dy: M.art * 0.26), color: .white) }
+        g.restoreGState()
+        let barsW: CGFloat = 52, barsH: CGFloat = 40
+        laBars(g, in: CGRect(x: R.maxX - p - barsW, y: art.midY - barsH / 2, width: barsW, height: barsH), color: a.accent, now: now)
+        let tx = art.maxX + 28, tw = R.maxX - p - barsW - 24 - tx
+        let tf = HPType.sf(38, .semibold), af = HPType.sf(34, .regular)
+        drawLeft(g, Face.clipped(a.title, tf, tw), font: tf, x: tx, y: art.midY - 6, color: .white)
+        drawLeft(g, Face.clipped(a.detail, af, tw), font: af, x: tx, y: art.midY + 38, color: NSColor.white.withAlphaComponent(0.6))
+
+        // 進度：有時長才寫時間；時間欄寬固定（照「00:00」），數字跳動時進度條不晃
+        let state = NowPlayingPage.shared.state(face: self)?.info
+        let py = art.maxY + M.progressGap
+        let lf = FaceType.sf(26, .semibold), gray = NSColor.white.withAlphaComponent(0.6)
+        var barL = R.minX + p, barR = R.maxX - p
+        if let i = state, i.duration > 0 {
+            let pos = min(i.duration, i.fixed || !i.playing ? i.position : i.position + max(0, now - i.stamp) * max(0.25, i.rate))
+            let col = Typo.width(i.duration >= 3600 ? "00:00:00" : "00:00", lf) + 8
+            let l = NowPlayingPage.clock(pos), r = "\u{2212}" + NowPlayingPage.clock(i.duration - pos)
+            drawLeft(g, l, font: lf, x: barL, y: py + lf.capHeight / 2, color: gray)
+            drawLeft(g, r, font: lf, x: barR - Typo.width(r, lf), y: py + lf.capHeight / 2, color: gray)
+            barL += col + 16; barR -= col + 16
+        }
+        let bar = CGRect(x: barL, y: py - 5, width: max(0, barR - barL), height: 10)
+        g.addPath(CGPath(roundedRect: bar, cornerWidth: 5, cornerHeight: 5, transform: nil)); g.setFillColor(NSColor(white: 1, alpha: 0.22).cgColor); g.fillPath()
+        let done = CGRect(x: bar.minX, y: bar.minY, width: max(bar.height, bar.width * CGFloat(max(0, min(1, a.progress ?? 0)))), height: bar.height)
+        g.addPath(CGPath(roundedRect: done, cornerWidth: 5, cornerHeight: 5, transform: nil)); g.setFillColor(NSColor.white.cgColor); g.fillPath()
+
+        // 控制：置中三顆，白色、不加底；播放／暫停比兩側大一號
+        let cy = py + M.controlsGap
+        let playing = NowPlayingPage.shared.demo?.info.playing ?? nowPlaying.info?.playing ?? true
+        let items: [(LiveActivityStack.Button, String, CGFloat, CGFloat)] = [   // (動作, 符號, 中心 x 位移, 符號寬)
+            (.musicPrev, "backward.fill", -M.controlStep, 64), (.musicPlay, playing ? "pause.fill" : "play.fill", 0, 52),
+            (.musicNext, "forward.fill", M.controlStep, 64)]
+        for (b, sym, dx, w) in items {
+            let c = CGPoint(x: R.midX + dx, y: cy)
+            let h: CGFloat = b == .musicPlay ? M.controlHalf * 2 : 40
+            drawSymbol(g, sym, in: CGRect(x: c.x - w / 2, y: c.y - h / 2, width: w, height: h), color: .white)
+            LiveActivityStack.hits.append((.button(b), CGRect(x: c.x - 60, y: c.y - 50, width: 120, height: 100)))
         }
     }
 

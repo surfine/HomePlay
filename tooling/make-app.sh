@@ -28,6 +28,7 @@ else
   NAME="HomePlay"; BUNDLE_ID=me.aaronlau.homeplay; EXTRA_PLIST=""
 fi
 APP=${1:-dist/$NAME.app}
+VERSION=${HOMEPLAY_VERSION:-2.0}
 BUILD=$(git rev-list --count HEAD 2>/dev/null || echo 1)
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -66,7 +67,7 @@ ${EXTRA_PLIST}
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
   <key>CFBundleIconName</key><string>AppIcon</string>
-  <key>CFBundleShortVersionString</key><string>2.0</string>
+  <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${BUILD}</string>
   <key>LSMinimumSystemVersion</key><string>14.0</string>
   <key>LSUIElement</key><true/>

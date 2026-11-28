@@ -209,8 +209,10 @@ extension Face {
         shadowed {
             for (r, c) in zip(tiles, cells) {
                 drawSymbol(g, c.sym, in: CGRect(x: r.midX - 40, y: r.minY + 46, width: 80, height: 72), color: white, weight: .medium)
-                let v = Self.clipped(c.value, vf, r.width - 32)
-                drawLeft(g, v, font: vf, x: r.midX - Self.weatherWidth(v, vf) / 2, y: r.minY + 206, color: white)
+                // 放不下先縮字（最小 0.7 倍，像 iOS 的 minimumScaleFactor），還不夠才加刪節號：中文「下午7:32」不再被截成「下午7:…」
+                let fvf = HPType.fitted(c.value, size: vf.pointSize, weight: .semibold, maxWidth: r.width - 32)
+                let v = Self.clipped(c.value, fvf, r.width - 32)
+                drawLeft(g, v, font: fvf, x: r.midX - Self.weatherWidth(v, fvf) / 2, y: r.minY + 206, color: white)
                 let l = Self.clipped(c.label, lf, r.width - 32)
                 drawLeft(g, l, font: lf, x: r.midX - Self.weatherWidth(l, lf) / 2, y: r.minY + 260, color: soft)
             }

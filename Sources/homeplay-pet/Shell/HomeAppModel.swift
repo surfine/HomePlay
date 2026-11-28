@@ -454,7 +454,8 @@ enum HomeAppSelfTest {
             HomeAccessory(id: "x", name: "x", home: "h", room: "r", category: "c", categoryName: cat, reachable: reachable, characteristics: cs, camera: nil)
         }
         let acOld = HomeAppModel.tile(acc("Air Conditioner", [ch("h", "humidity", HomeValue(number: 68), w: false), ch("t", "currentTemp", HomeValue(number: 27.1), w: false)]))
-        check(acOld?.kind == .thermostat && acOld?.temp == 27.1 && acOld?.target == nil && acOld?.targetTempID == nil && (acOld?.status.contains("27") ?? false),
+        check(acOld?.kind == .thermostat && acOld?.temp == 27.1 && acOld?.target == nil && acOld?.targetTempID == nil
+              && (acOld?.status.contains(HomeAppModel.tempText(27.1)) ?? false),
               "家庭：只有溫濕度的空調伴侶＝2×2 溫控磚、顯示目前溫度")   // l10n-ignore：自檢
         let ac = HomeAppModel.tile(acc("Air Conditioner", [ch("t", "currentTemp", HomeValue(number: 27.1), w: false), ch("a", "active", HomeValue(number: 1)),
                                                            ch("cs", "currentHCState", HomeValue(number: 3), w: false), ch("ts", "targetHCState", HomeValue(number: 2)),

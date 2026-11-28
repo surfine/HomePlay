@@ -28,6 +28,7 @@ export const includePaths = [
 
 /** include 範圍內外要排除的東西。每一條都寫原因：沒有原因的排除，是下一次編輯最先刪掉的。 */
 export const excludePaths = [
+  { path: ".github/", reason: "私有倉庫的 CI 設定（工作流程與 runner 選擇），不隨公開原始碼發布" },
   { path: "identity/", reason: "MFi 配件身份（含私鑰）。只留在私有倉庫；公開版要求使用者用 --identity-dir 自備" },
   { path: "Sources/homeplay-pet/Resources/apple-homeview.usdz", reason: "Apple 的 HomeView USDZ，僅隨 App 發佈，不進公開原始碼倉庫" },
   { path: "README.md", reason: "私有版 README 描述自帶身份與自用約定；公開版用 tooling/public-overlay/README.md 代替" },

@@ -121,7 +121,7 @@ extension Face {
         g.restoreGState()
     }
 
-    /// 玻璃（Liquid Glass）：beta 1 的設計（2026-11-06 使用者：還原晶瑩剔透）——我們自己的玻璃步驟（SystemGlass：折射 −2.4、模糊 9、
+    /// 玻璃（Liquid Glass）：預設是系統 Clear（2026-11-19）；退路是 beta 1 的設計（2026-11-06 使用者：還原晶瑩剔透）——我們自己的玻璃步驟（SystemGlass：折射 −2.4、模糊 9、
     /// 高光 0.55、白填 0.12、內緣暗 0.3），背景是這一刻已經畫好的錶面；位置與分鐘不變就用快取。
     /// 85eff38 曾換成系統 Regular 玻璃（較霧、厚邊框＋裡面一顆淺色內膠囊，看起來像兩層），這裡改回來；錶面數字等其他玻璃不動
     func glassPill(_ g: CGContext, _ r: CGRect) -> Bool {
@@ -135,6 +135,19 @@ extension Face {
         // 滑完到下一分鐘前都是暗的。滑動中不算新的、不寫快取：有快取用快取，沒有就讓呼叫端用輕的那版
         if faceTransition != nil, Self.pageDir != 0 { return false }
         guard let backdrop = g.makeImage() else { return false }   // 快取沒中才拍背景：拍了再畫會整張複製一次
+        // 拍板 2026-11-19：系統 NSGlassEffectView 的 Clear（iOS 27 校準檔），跟大數字同一種玻璃；拿不到才退回下面 beta 1 的自拼版。
+        // 對照用：HOMEPLAY_PILL_GLASS=system 強制走自拼版
+        if ProcessInfo.processInfo.environment["HOMEPLAY_PILL_GLASS"] != "system", NativeGlass.shared.available {
+            let shape = HPGlass.nativeShape(path)
+            let dark = BackdropProbe(backdrop).stats(shape.rect).lum < 0.5
+            let q = NativeGlass.Request(shapes: [shape], clear: true, dark: dark, tint: nil, press: HPGlass.restRim, presence: 1,
+                                        scale: sc, platform: .iOS)
+            if let out = NativeGlass.shared.render(q, backdrop: backdrop) {
+                Self.pillCache = (key, out.image, out.rect)
+                drawPillImage(g, out.image, out.rect, path)
+                return true
+            }
+        }
         var p = SystemGlassParams.portrait
         p.refractionAmount = -2.4; p.blurRadius = 9; p.highlight = 0.55; p.fill = 0.12; p.ringShadow = 0.3
         guard let out = SystemGlass.shared.render(path: path, key: "pill|\(key)", scale: sc, backdrop: backdrop, params: p) else { return false }

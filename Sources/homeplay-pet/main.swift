@@ -192,6 +192,8 @@ if CommandLine.arguments.contains("--rescue") {   // 快照用：已配对手机
     CarPlayOverlayState.helpSince = CACurrentMediaTime() - 200
 }
 if CommandLine.arguments.contains("--selftest") {
+    // 自檢固定在「沒有 Reduce Motion」的環境，跑完整動畫數值；CI runner 的無障礙預設不該改變測試結果。
+    HPMotion.forceReduce = false
     // 纯函数自检：方屏 uv → 画面坐标（留黑扣掉）
     func near(_ a: (Double, Double)?, _ b: (Double, Double)) -> Bool {
         guard let a else { return false }; return abs(a.0 - b.0) < 1e-9 && abs(a.1 - b.1) < 1e-9
@@ -620,7 +622,8 @@ if CommandLine.arguments.contains("--selftest") {
         check(k.release() && !k.release(), "F5：重复的放开只算一次")
     }
     // CarPlay 圓角：平常的連線原樣直通；學圓角那一次（learning）收到遮罩才縮放
-    do {
+    // headless CI 可能沒有 Metal device；跳過這一段，別讓基礎設施缺席變成測試失敗。
+    if let dev = MTLCreateSystemDefaultDevice() {
         let side = 64, r = 40.0
         let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: side, pixelsHigh: side, bitsPerSample: 8, samplesPerPixel: 1,
                                    hasAlpha: false, isPlanar: false, colorSpaceName: .deviceWhite, bytesPerRow: side, bitsPerPixel: 8)!
@@ -629,7 +632,6 @@ if CommandLine.arguments.contains("--selftest") {
             rep.bitmapData![y * side + x] = UInt8((max(0, min(1, r - (dx * dx + dy * dy).squareRoot() + 0.5)) * 255).rounded())
         } }
         let png = rep.representation(using: .png, properties: [:])!.base64EncodedString()
-        let dev = MTLCreateSystemDefaultDevice()!
         let d = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm_srgb, width: 64, height: 64, mipmapped: false)
         d.usage = [.shaderRead]; d.storageMode = .shared
         let src = dev.makeTexture(descriptor: d)!
@@ -640,6 +642,8 @@ if CommandLine.arguments.contains("--selftest") {
         check(fit.scale < 0.95 && fit.apply(src) !== src && fit.toVideo(u: 0.01, v: 0.5) == nil, "圆角：学圆角那一次缩放补黑（k=\(String(format: "%.3f", fit.scale))）")
         fit.handle(["type": "cornerMask", "negotiated": false, "learning": false], videoWidth: 1088, device: dev)
         check(fit.apply(src) === src, "圆角：下一次平常的连线又原样直通")
+    } else {
+        log("skip corner mask selftest: no Metal device")
     }
     do {   // 換手機：同一條 WS 上 ended → started → 幀，要再報一次 live
         let ended = #"{"type":"session","state":"ended"}"#, started = #"{"type":"session","state":"started"}"#
@@ -715,8 +719,8 @@ if let s = arg("--cluster-state") {   // 快照用：normal memory thermal batte
 }
 if CommandLine.arguments.contains("--cluster-live") { clusterSnapshotLive = true }   // 快照用：儀表不用設計稿的示範值，取兩次真讀值
 if let s = arg("--clock") { islandSnapshotOverride.clock = ClockStyle(rawValue: s) }
-if let s = arg("--numeral-glass") {   // 實驗：大數字玻璃 sdf|system（Faces/GlyphGlass.swift；同隱藏偏好 HomePlayNumeralGlass）
-    guard let m = NumeralGlassMode(rawValue: s) else { log("--numeral-glass 只认：sdf system"); exit(2) }
+if let s = arg("--numeral-glass") {   // 大數字玻璃 native|sdf|system（預設 native；Faces/GlyphGlass.swift；同隱藏偏好 HomePlayNumeralGlass）
+    guard let m = NumeralGlassMode(rawValue: s) else { log("--numeral-glass 只认：sdf system native"); exit(2) }
     NumeralGlassMode.override = m
 }
 if let s = arg("--clock-look") { ClockLook.snapshotOverride = ClockLook.parse(s) }   // 快照用：字体与颜色   // 快照用：島錶面时钟样式 bold thin stacked compact

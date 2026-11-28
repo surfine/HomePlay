@@ -252,7 +252,7 @@ final class Face {
         if let hourOverride { return hourOverride }
         let now = CACurrentMediaTime()
         if cachedHour < 0 || now - cachedHourAt > 30 {
-            let c = Calendar.current.dateComponents([.hour, .minute], from: Date())
+            let c = Calendar.current.dateComponents([.hour, .minute], from: Self.displayDate)   // 示範／快照照固定的示範時間（10:09），不照拍照當下
             cachedHour = Double(c.hour ?? 12) + Double(c.minute ?? 0) / 60
             cachedHourAt = now
         }
