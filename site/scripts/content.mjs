@@ -29,8 +29,8 @@ export const copy = {
     renders: "/media/renders/",
     og: "/media/og-v4.jpg",
     siteName: "HomePlay",
-    title: "HomePlay：它會看著你，並將 CarPlay 帶到 Mac 上",
-    ogTitle: "它會看著你，並將 CarPlay 帶到 Mac 上。",
+    title: "HomePlay：它會看著你，也能在 Mac 上用 CarPlay",
+    ogTitle: "它會看著你，也能在 Mac 上用 CarPlay。",
     description: "HomePlay 是 Mac 上的開源桌寵，長得像 HomeView：一雙會看你的眼睛、十種表情、10 款錶面；用力按一下螢幕，就是 iPhone 的 CarPlay。",
     ogAlt: "HomePlay 桌寵：白色機身，螢幕上是時間和一雙眼睛",
     keywords: "HomePlay, Mac 桌寵, 桌面寵物, HomeView, CarPlay, macOS, 開源",
@@ -64,11 +64,11 @@ export const copy = {
       ]
     ],
     githubLabel: "GitHub",
-    h1: "<span>它會看著你，</span><span>並將 CarPlay</span><span>帶到 Mac 上。</span>",
+    h1: "<span>它會看著你，</span><span>也能在 Mac 上</span><span>用 CarPlay。</span>",
     lede: "一台放在 Mac 桌面上的 HomeView。它有一雙會看你的眼睛；用力按一下，它就變成 iPhone 的 CarPlay。",
     viewSource: "看原始碼",
     download: "下載 App",
-    downloadNote: "v1.0.6，macOS 14 以上，Apple 晶片。有 Developer ID 簽名並通過 Apple 公證，解壓後直接打開。",
+    downloadNote: "v1.0.6，macOS 14 以上，Apple 晶片。有 Developer ID 簽名並通過 Apple 公證，解壓縮後直接打開。",
     heroNote: "v1.0.6 · macOS 14+ · Apple 晶片 · 已公證",
     heroLabel: "HomePlay 桌寵，目前的表情：{face}",
     faceNames: {
@@ -89,7 +89,7 @@ export const copy = {
       [
         "faces",
         "它會看著你",
-        "一雙 👀，十種表情。",
+        "一雙眼睛，十種表情。",
         "你靠近，它好奇地看過來；游標停在它身上，它笑瞇瞇；深夜放著不管，它會打瞌睡。眼睛住在一顆膠囊裡，膠囊跟著錶面的年代換材質：純黑、黑透或 Liquid Glass。"
       ],
       [
@@ -154,7 +154,7 @@ export const copy = {
     ],
     devSign: "HomePlay 開發者",
     essayTitle: "為什麼是一雙眼睛？",
-    essayLede: "因為一雙眼睛剛好夠說「我在」，又不必要你回應。",
+    essayLede: "因為一雙眼睛剛好夠說「我在」，又不需要你回應。",
     essayClose: "大多數螢幕都在搶你的注意力。HomePlay 反過來：它大部分時間只是看著你，不出聲；你靠近，它才亮起來；你專心工作，它不吵；夜深了，它比你先睡。",
     eyesHint: "移動游標，它會看你；停一會兒，它就閉上眼睛。",
     eyesLabel: "一雙會跟著游標看的眼睛",
@@ -214,7 +214,7 @@ export const copy = {
       ]
     ],
     carplayTitle: "用力按一下，它就變成 CarPlay。",
-    carplayLede: "不是錄影，也不是畫一個假介面。iPhone 把真正的 CarPlay 畫面和聲音傳到這台小螢幕；你在上面點一下，就像在車上點一下。聲音從 Mac 的喇叭出來。",
+    carplayLede: "iPhone 把真正的 CarPlay 畫面和聲音傳到這台小螢幕；你在上面點一下，就像在車上點一下。聲音從 Mac 的喇叭出來。",
     pathLabel: "畫面怎麼傳過來",
     flow: [
       [
@@ -251,18 +251,18 @@ export const copy = {
     ],
     runTitle: "下載。",
     runLede: "下載 App 就能用。想自己編譯也可以。",
-    firstStepsTitle: "第一次用，三步",
+    firstStepsTitle: "第一次用，三個步驟",
     firstSteps: [
-      "下載、解壓，把 HomePlay 拖進「應用程式」，打開。",
+      "下載並解壓縮，把 HomePlay 拖進「應用程式」，再打開。",
       "用傳輸線把 iPhone 接到 Mac 一次，在 iPhone 上點「信任」和「配對」。",
-      "用力按桌寵的螢幕，進入 CarPlay。之後拔掉線，它會自己用無線連；第一次沒轉過去的話，在 iPhone 的控制中心把 Wi-Fi 關掉再打開一次。"
+      "用力按桌寵的螢幕，進入 CarPlay。之後拔掉線，它會自己用無線連。如果第一次沒轉過去，在 iPhone 的控制中心把 Wi-Fi 關掉再打開一次。"
     ],
     buildTitle: "自己編譯（進階）",
     runList: [
       "一台 macOS 14 以上的 Mac（下載版不需要 Xcode）",
-      "自己編譯：Xcode 或 Swift 6 工具鏈",
-      "只看桌寵：什麼都不用接",
-      "要用 CarPlay：一支 iPhone；第一次用 USB 線配對一次，無線還要同一個 Wi-Fi"
+      "要自己編譯的話，需要 Xcode 或 Swift 6 工具鏈",
+      "只用桌寵的話，什麼都不用接",
+      "要用 CarPlay，需要一支 iPhone；第一次用 USB 線配對，無線連線要連同一個 Wi-Fi"
     ],
     code: [
       [
@@ -320,7 +320,7 @@ export const copy = {
       ],
       [
         "接 CarPlay 需要什麼？",
-        "一支 iPhone，和一條傳輸線（只在第一次）。App 自帶公開的實驗性配件身份，開箱即用，使用風險自負。目前只在 iOS 15 的 iPhone SE（第 1 代）和 iOS 27 的 iPhone 18 Pro 上測過。第一次拔線後如果沒有轉成無線，在 iPhone 的控制中心把 Wi-Fi 關開一次就好，之後不用再做。"
+        "一支 iPhone，和一條傳輸線（只在第一次）。App 自帶公開的實驗性配件身份，裝好就能用，使用風險自負。目前只在 iOS 15 的 iPhone SE（第 1 代）和 iOS 27 的 iPhone 18 Pro 上測過。第一次拔線後如果沒有轉成無線，在 iPhone 的控制中心把 Wi-Fi 關開一次就好，之後不用再做。"
       ],
       [
         "天氣和行事曆會用到我的資料嗎？",
@@ -364,8 +364,8 @@ export const copy = {
     renders: "/media/renders/zh-Hans/",
     og: "/media/og-zh-hans-v4.jpg",
     siteName: "HomePlay",
-    title: "HomePlay：它会看着你，并将 CarPlay 带到 Mac 上",
-    ogTitle: "它会看着你，并将 CarPlay 带到 Mac 上。",
+    title: "HomePlay：它会看着你，也能在 Mac 上用 CarPlay",
+    ogTitle: "它会看着你，也能在 Mac 上用 CarPlay。",
     description: "HomePlay 是 Mac 上的开源桌宠，长得像 HomeView：一双会看你的眼睛、十种表情、10 款表盘；用力按一下屏幕，就是 iPhone 的 CarPlay。",
     ogAlt: "HomePlay 桌宠：白色机身，屏幕上是时间和一双眼睛",
     keywords: "HomePlay, Mac 桌宠, 桌面宠物, HomeView, CarPlay, macOS, 开源",
@@ -399,7 +399,7 @@ export const copy = {
       ]
     ],
     githubLabel: "GitHub",
-    h1: "<span>它会看着你，</span><span>并将 CarPlay</span><span>带到 Mac 上。</span>",
+    h1: "<span>它会看着你，</span><span>也能在 Mac 上</span><span>用 CarPlay。</span>",
     lede: "一台放在 Mac 桌面上的 HomeView。它有一双会看你的眼睛；用力按一下，它就变成 iPhone 的 CarPlay。",
     viewSource: "看源代码",
     download: "下载 App",
@@ -424,7 +424,7 @@ export const copy = {
       [
         "faces",
         "它会看着你",
-        "一双 👀，十种表情。",
+        "一双眼睛，十种表情。",
         "你靠近，它好奇地看过来；指针停在它身上，它笑眯眯；深夜放着不管，它会打瞌睡。眼睛住在一颗胶囊里，胶囊跟着表盘的年代换材质：纯黑、黑透或 Liquid Glass。"
       ],
       [
@@ -549,7 +549,7 @@ export const copy = {
       ]
     ],
     carplayTitle: "用力按一下，它就变成 CarPlay。",
-    carplayLede: "不是录屏，也不是画一个假界面。iPhone 把真正的 CarPlay 画面和声音传到这台小屏幕；你在上面点一下，就像在车上点一下。声音从 Mac 的扬声器出来。",
+    carplayLede: "iPhone 把真正的 CarPlay 画面和声音传到这台小屏幕；你在上面点一下，就像在车上点一下。声音从 Mac 的扬声器出来。",
     pathLabel: "画面怎么传过来",
     flow: [
       [
@@ -586,18 +586,18 @@ export const copy = {
     ],
     runTitle: "下载。",
     runLede: "下载 App 就能用。想自己编译也可以。",
-    firstStepsTitle: "第一次用，三步",
+    firstStepsTitle: "第一次用，三个步骤",
     firstSteps: [
-      "下载、解压，把 HomePlay 拖进「应用程序」，打开。",
+      "下载并解压，把 HomePlay 拖进「应用程序」，再打开。",
       "用数据线把 iPhone 连到 Mac 一次，在 iPhone 上点「信任」和「配对」。",
-      "用力按桌宠的屏幕，进入 CarPlay。之后拔掉线，它会自己用无线连接；第一次没切过去的话，在 iPhone 的控制中心把 Wi-Fi 关掉再打开一次。"
+      "用力按桌宠的屏幕，进入 CarPlay。之后拔掉线，它会自己用无线连接。如果第一次没切过去，在 iPhone 的控制中心把 Wi-Fi 关掉再打开一次。"
     ],
     buildTitle: "自己编译（进阶）",
     runList: [
       "一台 macOS 14 以上的 Mac（下载版不需要 Xcode）",
-      "自己编译：Xcode 或 Swift 6 工具链",
-      "只看桌宠：什么都不用接",
-      "要用 CarPlay：一部 iPhone；第一次用 USB 线配对一次，无线还要同一个 Wi-Fi"
+      "要自己编译的话，需要 Xcode 或 Swift 6 工具链",
+      "只用桌宠的话，什么都不用接",
+      "要用 CarPlay，需要一部 iPhone；第一次用 USB 线配对，无线连接要连同一个 Wi-Fi"
     ],
     code: [
       [
@@ -655,7 +655,7 @@ export const copy = {
       ],
       [
         "连 CarPlay 需要什么？",
-        "一部 iPhone，和一根数据线（只在第一次）。App 自带公开的实验性配件身份，开箱即用，使用风险自负。目前只在 iOS 15 的 iPhone SE（第 1 代）和 iOS 27 的 iPhone 18 Pro 上测过。第一次拔线后如果没有切到无线，在 iPhone 的控制中心把 Wi-Fi 关开一次就好，之后不用再做。"
+        "一部 iPhone，和一根数据线（只在第一次）。App 自带公开的实验性配件身份，装好就能用，使用风险自负。目前只在 iOS 15 的 iPhone SE（第 1 代）和 iOS 27 的 iPhone 18 Pro 上测过。第一次拔线后如果没有切到无线，在 iPhone 的控制中心把 Wi-Fi 关开一次就好，之后不用再做。"
       ],
       [
         "天气和日历会用到我的数据吗？",
@@ -759,7 +759,7 @@ export const copy = {
       [
         "faces",
         "It watches you",
-        "One pair of 👀, ten expressions.",
+        "One pair of eyes, ten expressions.",
         "Come closer and it looks over, curious. Rest your pointer on it and it smiles. Leave it alone late at night and it dozes off. The eyes live in a capsule that matches the face’s era: solid black, smoked, or Liquid Glass."
       ],
       [
@@ -884,7 +884,7 @@ export const copy = {
       ]
     ],
     carplayTitle: "Press firmly, and it becomes CarPlay.",
-    carplayLede: "Not a recording, and not a mock-up. Your iPhone sends real CarPlay video and sound to this little screen; a tap here is a tap in the car. Sound comes out of your Mac’s speakers.",
+    carplayLede: "Your iPhone sends real CarPlay video and sound to this little screen; a tap here works like a tap in the car. Sound comes out of your Mac’s speakers.",
     pathLabel: "How the picture gets here",
     flow: [
       [
@@ -921,18 +921,18 @@ export const copy = {
     ],
     runTitle: "Download.",
     runLede: "Download the app and you’re set. Building it yourself works too.",
-    firstStepsTitle: "First time: three steps",
+    firstStepsTitle: "First time, in three steps",
     firstSteps: [
-      "Download, unzip, drag HomePlay into Applications and open it.",
+      "Download, unzip, drag HomePlay into Applications, and open it.",
       "Connect your iPhone to the Mac with a cable once, then tap Trust and Pair on the iPhone.",
       "Press firmly on the pet’s screen to enter CarPlay. After that you can unplug, and it reconnects wirelessly on its own. If it doesn’t the first time, turn Wi-Fi off and on once in the iPhone’s Control Center."
     ],
     buildTitle: "Build from source (advanced)",
     runList: [
       "A Mac on macOS 14 or later (the download needs no Xcode)",
-      "Building from source: Xcode or the Swift 6 toolchain",
-      "Just the pet: nothing else",
-      "For CarPlay: an iPhone; pair once over USB, and wireless also needs the same Wi-Fi"
+      "Building from source requires Xcode or the Swift 6 toolchain",
+      "For just the pet, you need nothing else",
+      "For CarPlay, you need an iPhone; pair once over USB, and wireless also needs the same Wi-Fi"
     ],
     code: [
       [
@@ -990,7 +990,7 @@ export const copy = {
       ],
       [
         "What do I need for CarPlay?",
-        "An iPhone, and a cable for the first time only. The app ships with a public, experimental accessory identity, so it works out of the box. Use it at your own risk. So far it has only been tested on an iPhone SE (1st generation) on iOS 15 and an iPhone 18 Pro on iOS 27. If it doesn’t switch to wireless the first time you unplug, turn Wi-Fi off and on once in the iPhone’s Control Center; you won’t need to again."
+        "An iPhone, and a cable for the first time only. The app ships with a public, experimental accessory identity, so it works right away. Use it at your own risk. So far it has only been tested on an iPhone SE (1st generation) on iOS 15 and an iPhone 18 Pro on iOS 27. If it doesn’t switch to wireless the first time you unplug, turn Wi-Fi off and on once in the iPhone’s Control Center; you won’t need to again."
       ],
       [
         "Do Weather and Calendar use my data?",
