@@ -16,10 +16,7 @@ extension Wireless {
     // 首插自动配对：有线会话里手机报 0x4E0E（带它的蓝牙地址），没配对就发起配对（手机上点一下），
     // 之后这台手机记住，拔线即无线。
     static func runDual(_ o: Options, server: WSServer) -> Never {
-        let identity: Iap2MfiIdentity
-        do { identity = try Iap2MfiIdentity(directory: o.identityDir) }
-        catch { note("身份加载失败：\(error)"); exit(2) }
-        note("身份自检通过（证书 \(identity.certificate.count) 字节，内容不打印）")
+        let identity = loadIdentity(directory: o.identityDir)
 
         // 不自動讀系統鑰匙圈：Wi-Fi 密碼在「系統」鑰匙圈，讀一次就彈管理員授權，外部用戶無法接受。
         // iPhone 與 Mac 同網時不需要密碼；特殊情況用 HOMEPLAY_WIFI_PASSPHRASE／--passphrase 顯式提供。
@@ -287,10 +284,7 @@ extension Wireless {
             server.sendText(Wire.helloJSON(name: "CarPlay（双模）", width: o.width, height: o.height), to: conn)
             if let m = Wireless.lastCornerMask { server.sendText(m, to: conn) }
             if let info = Wireless.wifiInfoPayload(ssid: ssid) { server.sendText(info, to: conn) }
-            if let config = h264.lastConfig { server.sendBinary(config, to: conn) }
-            if let json = Wireless.cachedNowPlaying() { server.sendText(json, to: conn) }
-            if let art = Wireless.cachedArtwork() { server.sendText(art, to: conn) }
-            for text in Wireless.cachedTelephony() { server.sendText(text, to: conn) }
+            replayMediaState(h264, server: server, to: conn)
             // 配对引导可能早于桌宠连上：新连进来的客户端立刻补一张卡片，不用等下一轮广播。
             if let hint = Wireless.cachedHandoffHint() { server.sendText(hint, to: conn) }
             if let hint = Wireless.cachedCableHint() { server.sendText(hint, to: conn) }

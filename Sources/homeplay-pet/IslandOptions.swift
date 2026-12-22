@@ -81,7 +81,7 @@ extension Face {
 
     // MARK: 渲染
 
-    func renderIslandOptions(_ g: CGContext, _ now: Double) {
+    func renderIslandFace(_ g: CGContext, _ now: Double) {
         if era == .y2026 { renderIsland2026(g, now); return }   // 2026：玻璃大數字（Faces/IslandFace.swift）
         let full = CGRect(x: 0, y: 0, width: 1024, height: 1024)
         let rv = reveal, date = snapshotDateOverride ?? Date(), e1988 = era == .y1988

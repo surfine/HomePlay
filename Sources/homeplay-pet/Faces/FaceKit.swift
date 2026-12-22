@@ -393,7 +393,11 @@ extension Face {
     func drawSymbol(_ g: CGContext, _ name: String, in r: CGRect, color: NSColor, weight: NSFont.Weight = .semibold) {
         let cfg = NSImage.SymbolConfiguration(pointSize: r.height, weight: weight)
             .applying(NSImage.SymbolConfiguration(paletteColors: [color]))
-        guard let img = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(cfg) else { return }
+        drawSymbol(g, name, in: r, configuration: cfg)
+    }
+
+    func drawSymbol(_ g: CGContext, _ name: String, in r: CGRect, configuration: NSImage.SymbolConfiguration) {
+        guard let img = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(configuration) else { return }
         let s = img.size, k = min(r.width / max(1, s.width), r.height / max(1, s.height))
         let dst = CGRect(x: r.midX - s.width * k / 2, y: r.midY - s.height * k / 2, width: s.width * k, height: s.height * k)
         NSGraphicsContext.saveGraphicsState()

@@ -26,6 +26,14 @@ enum Wireless {
         FileHandle.standardError.write(("[\(noteFormatter.string(from: Date()))] 无线：" + s + "\n").data(using: .utf8)!)
     }
 
+    static func loadIdentity(directory: String) -> Iap2MfiIdentity {
+        let identity: Iap2MfiIdentity
+        do { identity = try Iap2MfiIdentity(directory: directory) }
+        catch { note("身份加载失败：\(error)"); exit(2) }
+        note("身份自检通过（证书 \(identity.certificate.count) 字节，内容不打印）")
+        return identity
+    }
+
     /// 日志用的安全类型名（不含任何凭据）
     static func securityLabel(_ s: Iap2Csm.WiFiSecurity) -> String {
         switch s {
@@ -398,6 +406,13 @@ enum Wireless {
         } catch {
             note("记 iPhone 到 wireless.json 失败：\(error.localizedDescription)")
         }
+    }
+
+    static func replayMediaState(_ h264: H264Sink, server: WSServer, to conn: NWConnection) {
+        if let config = h264.lastConfig { server.sendBinary(config, to: conn) }
+        if let json = cachedNowPlaying() { server.sendText(json, to: conn) }
+        if let art = cachedArtwork() { server.sendText(art, to: conn) }
+        for text in cachedTelephony() { server.sendText(text, to: conn) }
     }
 
     static func cachedNowPlaying() -> String? {

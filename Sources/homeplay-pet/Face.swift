@@ -36,7 +36,6 @@ final class Face {
     /// 錶面要眼睛看哪裡（App 原始單位，同 FaceParams.pdx/pdy）；只在平常表情時生效。錶面在 drawIsland 前設、畫完清掉
     var faceEyeLook: CGPoint?
     static var renderCount = 0
-    static var ambientPaused = false      // 過熱／低電量時停掉 Flow 氛圍動畫
     /// 貼圖解析度倍率（0.5…1）：按視窗大小選，預設視窗只畫 512²，省 4 倍光柵與上傳
     var renderScale: CGFloat = 0.5
     /// 靜態層快取（背景＋壓暗＋日期＋時間）：眨眼、瞄一眼不必重畫大號時間字
@@ -458,32 +457,41 @@ final class Face {
         if style == .photos || (style == .island && background == .photo) || FaceOverview.active, photos.tick(now) { dirty = true }
         if tickCarPlayOverlay(now, dt) { dirty = true }   // 连线中过场的淡入淡出与转圈
         if tickPermissionPrimer(now, dt) { dirty = true }   // 权限说明卡（PermissionPrimer.swift）
-        // 各錶面自己要不要重画（秒针、轮替、漂动…），实现在 Faces/ 里
-        switch style {
-        case .analog: if (typographMaterial == .embossed ? tickEmbossedFace(now) : tickAnalogFace(now)) { dirty = true }
-        case .flow: if tickFlowFace(now) { dirty = true }
-        case .pocket: if tickPocketFace(now) { dirty = true }
-        case .growth: if tickGrowthFace(now) { dirty = true }
-        case .system6:
-            switch system6Layout {
-            case .finder: if tickSystem6Face(now) { dirty = true }
-            case .alarmClock: if tickAlarmClockFace(now) { dirty = true }
-            case .about: if tickAboutFace(now) { dirty = true }
-            }
-        case .weather: if tickWeatherFace(now) { dirty = true }
-        case .modular: if tickModularFace(now) { dirty = true }
-        case .calendar: if tickCalendarFace(now) { dirty = true }
-        case .homeModular: if tickHomeModularFace(now) { dirty = true }
-        case .embossed: if tickEmbossedFace(now) { dirty = true }
-        case .black: if tickBlackFace(now) { dirty = true }
-        case .alarmClock: if tickAlarmClockFace(now) { dirty = true }
-        case .about: if tickAboutFace(now) { dirty = true }
-        case .island: if tickIslandOptions(now) { dirty = true }
-        default: break
-        }
+        if tickFace(now) { dirty = true }
         if tickOverview(now, dt) { dirty = true }   // 长按换錶面总览（FaceOverview.swift）
         if faceTransition != nil { dirty = true }  // 換錶面的過場還在跑
         return dirty
+    }
+
+    private var renderedStyle: FaceStyle {
+        switch style {
+        case .analog where typographMaterial == .embossed: return .embossed
+        case .system6:
+            switch system6Layout {
+            case .finder: return .system6
+            case .alarmClock: return .alarmClock
+            case .about: return .about
+            }
+        default: return style
+        }
+    }
+
+    private func tickFace(_ now: Double) -> Bool {
+        switch renderedStyle {
+        case .analog: return tickAnalogFace(now)
+        case .flow: return tickFlowFace(now)
+        case .pocket: return tickPocketFace(now)
+        case .growth: return tickGrowthFace(now)
+        case .weather: return tickWeatherFace(now)
+        case .modular: return tickModularFace(now)
+        case .calendar: return tickCalendarFace(now)
+        case .homeModular: return tickHomeModularFace(now)
+        case .embossed: return tickEmbossedFace(now)
+        case .black: return tickBlackFace(now)
+        case .alarmClock: return tickAlarmClockFace(now)
+        case .island: return tickIslandOptions(now)
+        case .photos, .bedside, .system6, .about: return false
+        }
     }
 
     func render(_ now: Double = CACurrentMediaTime()) -> CGImage {
@@ -504,22 +512,16 @@ final class Face {
                 if let wallpaper { drawUpright(g, wallpaper, in: CGRect(x: 0, y: 0, width: 1024, height: 1024)) }
                 drawHello(g, CGFloat((now - helloStart) / Self.helloDuration)); return
             }
-            switch style {
+            switch renderedStyle {
             case .island: renderIslandFace(g, now)
             case .photos: renderPhotosFace(g, now)
             case .modular: renderModularFace(g, now)
             case .bedside: renderBedsideFace(g, now)
-            // 下面几个各在 Faces/ 里自己的文件
-            case .analog: if typographMaterial == .embossed { renderEmbossedFace(g, now) } else { renderAnalogFace(g, now) }   // 材質：Faces/EmbossedFace.swift
+            case .analog: renderAnalogFace(g, now)
             case .flow: renderFlowFace(g, now)
             case .pocket: renderPocketFace(g, now)
             case .growth: renderGrowthFace(g, now)
-            case .system6:
-                switch system6Layout {   // 版式：Faces/System6Series.swift
-                case .finder: renderSystem6Face(g, now)
-                case .alarmClock: renderAlarmClockFace(g, now)
-                case .about: renderAboutFace(g, now)
-                }
+            case .system6: renderSystem6Face(g, now)
             case .weather: renderWeatherFace(g, now)          // Faces/WeatherFace.swift
             case .calendar: renderCalendarFace(g, now)        // Faces/CalendarFace.swift
             case .homeModular: renderHomeModularFace(g, now)  // Faces/HomeModularFace.swift
@@ -542,16 +544,6 @@ final class Face {
         lastFrame = frame
         return frame
     }
-
-    /// 島：上方一行小字日期，中间巨大的圆体时间，岛站在数字前面（像 Portraits 的景深）。
-    /// 远处是恒亮的省电样子（整面暗一点、数字细一点），游标靠近才亮起来、数字变粗，底部浮出 CarPlay 状态。
-    private func renderIslandFace(_ g: CGContext, _ now: Double) { renderIslandOptions(g, now) }   // 实现在 IslandOptions.swift
-
-    /// 照片：照片铺满，左上是星期与大时间，右下一只小岛；拍摄日期在左下。
-    private func renderPhotosFace(_ g: CGContext, _ now: Double) { renderPhotosV2(g, now) }   // Faces/PhotosFace.swift
-
-    /// 模組：照 HomeView 的 Modular 重做（Faces/ModularFace.swift）
-    private func renderModularFace(_ g: CGContext, _ now: Double) { renderModularV2(g, now) }
 
     /// 床头夜灯：全黑底、暗紅的窄高細字大時間（不刺眼、看得清），島閉著眼；不吃壁紙、不跟游標亮起來。
     private func renderBedsideFace(_ g: CGContext, _ now: Double) {

@@ -12,5 +12,10 @@
   <!-- 追人（摄像头）：Hardened Runtime 下没有它，AVCapture 会直接 denied、不弹授权框。 -->
   <key>com.apple.security.device.camera</key>
   <true/>
+  <!-- 行事曆錶面與定位（Wi-Fi 名稱、天氣）：同樣是 Hardened Runtime 的資源權利，沒有就不彈授權框、直接拒絕。 -->
+  <key>com.apple.security.personal-information.calendars</key>
+  <true/>
+  <key>com.apple.security.personal-information.location</key>
+  <true/>
 </dict>
 </plist>

@@ -265,7 +265,6 @@ final class PetView: NSView {
     /// 每幀都會用到的「慢狀態」（整點小時、系統減弱動態）每秒才更新一次。
     private var slowStateAt: Double = -1
     private var cachedHour = 12
-    private var cachedReduceMotion = false
 
     private weak var liveTimerItem: NSMenuItem?   // 打开的菜单里的「计时器」父项
     private var menuTicker: Timer?                // 菜单打开期间逐秒刷新倒计时
@@ -926,9 +925,6 @@ final class PetView: NSView {
             // 環境漂動（Flow 背景、壁紙）不抬頻，免得閒著也一直 60。
             if face.needsSmooth(now) { smoothUntil = now + 0.18 }
         }
-        // 氛围动画停用的三种情况：过热、低电量、系统「减弱动态效果」（辅助功能）
-        Face.ambientPaused = thermal.rawValue >= ProcessInfo.ThermalState.serious.rawValue || lowPower
-            || cachedReduceMotion
         let moving = isAnimating(now)
         let hz = targetHz(now, asleep: expr == .asleep, moving: moving)
         setLoopHz(hz)
@@ -948,7 +944,6 @@ final class PetView: NSView {
         guard now - slowStateAt >= 1 else { return }
         slowStateAt = now
         cachedHour = Calendar.current.component(.hour, from: Date())
-        cachedReduceMotion = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
     }
 
     /// 現在是否在動：手勢、彈簧、過場都算（直播另外看有沒有進幀，見 targetHz）

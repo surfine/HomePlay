@@ -481,7 +481,6 @@ extension Face {
         blit1(g, img, x: 0, y: 0, pixel: 4)
         drawPixelButton(g, x: 128 - 36, y: 214, w: 72, h: 26, pixel: 4, now: now)
     }
-    func tickAboutFace(_ now: Double) -> Bool { false }
 }
 
 // MARK: - Welcome to HomePlay.（連線中）

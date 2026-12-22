@@ -302,26 +302,20 @@ final class GazeTracker: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
                     let d = CMVideoFormatDescriptionGetDimensions(f.formatDescription)
                     return (d.width, d.height)
                 }
-                let highCandidates = device.formats.filter { f in
-                    let (w, h) = dims(f)
-                    let ok = w >= 640 && h >= 480 && w <= 1280 && h <= 720
-                    return ok && Self.frameDuration(15, in: f) != nil
+                func smallestFormat(width: ClosedRange<Int32>, height: ClosedRange<Int32>) -> AVCaptureDevice.Format? {
+                    device.formats.filter { format in
+                        let (w, h) = dims(format)
+                        return width.contains(w) && height.contains(h) && Self.frameDuration(15, in: format) != nil
+                    }.min { a, b in
+                        let (aw, ah) = dims(a)
+                        let (bw, bh) = dims(b)
+                        return aw * ah < bw * bh
+                    }
                 }
-                let high = highCandidates.min(by: { a, b in
-                    let (aw, ah) = dims(a); let (bw, bh) = dims(b)
-                    return aw * ah < bw * bh
-                })
+                let high = smallestFormat(width: 640...1280, height: 480...720)
                 self.highFormat = high
-                // 只开房间光时用 320×240 / 5 fps：灯只需要 48×32 的统计，不必每秒 15 帧 640×480。
-                let lowCandidates = device.formats.filter { f in
-                    let (w, h) = dims(f)
-                    let ok = w >= 160 && h >= 120 && w <= 640 && h <= 480
-                    return ok && Self.frameDuration(15, in: f) != nil
-                }
-                self.lowFormat = lowCandidates.min(by: { a, b in
-                    let (aw, ah) = dims(a); let (bw, bh) = dims(b)
-                    return aw * ah < bw * bh
-                })
+                // 房間光只用低解析度統計，可選較小的相機格式。
+                self.lowFormat = smallestFormat(width: 160...640, height: 120...480)
                 if let high { device.activeFormat = high }
                 // 找不到合适格式时 activeFormat 还是相机预设的，不一定有 15 fps：不支援就保持原帧率。
                 if let d = Self.frameDuration(15, in: device.activeFormat) {
@@ -336,12 +330,7 @@ final class GazeTracker: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
             // 配置期间可能被暂停/停止：晚到的启动不能把 running 留成 true（否则之后再也 resume 不了）。
             guard gen == self.currentGeneration(), !self.isPaused else {
                 self.session.stopRunning()
-                self.session.beginConfiguration()
-                for input in self.session.inputs { self.session.removeInput(input) }
-                for output in self.session.outputs { self.session.removeOutput(output) }
-                self.session.commitConfiguration()
-                self.output?.setSampleBufferDelegate(nil, queue: nil)
-                self.output = nil
+                self.removeCaptureIO()
                 self.setStartingFlag(false)
                 return
             }
@@ -361,6 +350,16 @@ final class GazeTracker: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
         })
     }
 
+    // Call on the capture queue after stopping the session.
+    private func removeCaptureIO() {
+        session.beginConfiguration()
+        for input in session.inputs { session.removeInput(input) }
+        for output in session.outputs { session.removeOutput(output) }
+        session.commitConfiguration()
+        output?.setSampleBufferDelegate(nil, queue: nil)
+        output = nil
+    }
+
     private func teardown(notify: Bool) {
         let wasRunning = isRunningLocked || session.isRunning
         setRunningFlag(false)
@@ -368,12 +367,7 @@ final class GazeTracker: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate 
         queue.async { [weak self] in
             guard let self else { return }
             if self.session.isRunning { self.session.stopRunning() }
-            self.session.beginConfiguration()
-            for input in self.session.inputs { self.session.removeInput(input) }
-            for output in self.session.outputs { self.session.removeOutput(output) }
-            self.session.commitConfiguration()
-            self.output?.setSampleBufferDelegate(nil, queue: nil)
-            self.output = nil
+            self.removeCaptureIO()
         }
         if notify || wasRunning {
             sentAbsent = true

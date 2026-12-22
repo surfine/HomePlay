@@ -48,6 +48,4 @@ extension Face {
         blit1(g, img, x: 0, y: 0, pixel: 4)
         drawPixelButton(g, x: wx + ww / 2 - 42, y: wy + wh - 50, w: 84, h: 30, pixel: 4, now: now)
     }
-    /// 計時器的秒與分鐘變化由全局 tickLive 處理；這裡沒有自己的動畫
-    func tickSystem6Face(_ now: Double) -> Bool { false }
 }

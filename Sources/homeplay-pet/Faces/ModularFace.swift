@@ -6,7 +6,7 @@
 import AppKit
 
 extension Face {
-    func renderModularV2(_ g: CGContext, _ now: Double) {
+    func renderModularFace(_ g: CGContext, _ now: Double) {
         g.setFillColor(srgb(0x93abb1).cgColor); g.fill(CGRect(x: 0, y: 0, width: 1024, height: 1024))
         let ink = srgb(0x0a0b0c), soft = srgb(0x3e4a4e), white = NSColor.white
         let date = Self.displayDate

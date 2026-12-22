@@ -20,7 +20,7 @@ extension SystemGlassParams {
 }
 
 extension Face {
-    func renderPhotosV2(_ g: CGContext, _ now: Double) {
+    func renderPhotosFace(_ g: CGContext, _ now: Double) {
         let full = CGRect(x: 0, y: 0, width: 1024, height: 1024)
         let date = Self.displayDate
         guard let img = photos.current else { renderPhotosEmpty(g, date, now); return }

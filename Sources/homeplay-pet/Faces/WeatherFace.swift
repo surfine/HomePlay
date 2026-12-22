@@ -128,7 +128,10 @@ extension Face {
         // 左上：狀況圖示（多色）＋文字，下一行高低溫
         let symName = night ? sky.symbol.night : sky.symbol.day
         shadowed {
-            drawMulticolorSymbol(g, symName, in: CGRect(x: 74, y: 62, width: 82, height: 62))
+            let symbolRect = CGRect(x: 74, y: 62, width: 82, height: 62)
+            let configuration = NSImage.SymbolConfiguration(pointSize: symbolRect.height, weight: .semibold)
+                .applying(.preferringMulticolor())
+            drawSymbol(g, symName, in: symbolRect, configuration: configuration)
             drawLeft(g, d.map { Self.weatherText($0.code) } ?? dash, font: FaceType.sf(48, .semibold, mono: false), x: 164, y: 126, color: white)
             let hiLo = d.map { String(format: L("weather.hiLo", "高 %d° 低 %d°"), temp($0.hi), temp($0.lo)) }
                 ?? String(format: L("weather.hiLo", "高 %d° 低 %d°"), 0, 0).replacingOccurrences(of: "0", with: dash)
@@ -183,18 +186,6 @@ extension Face {
 
     private static func weatherWidth(_ s: String, _ f: NSFont) -> CGFloat {
         CTLineGetTypographicBounds(CTLineCreateWithAttributedString(NSAttributedString(string: s, attributes: Typo.attributes(f))), nil, nil, nil)
-    }
-
-    /// 多色 SF Symbol（太陽黃、雲白）
-    private func drawMulticolorSymbol(_ g: CGContext, _ name: String, in r: CGRect) {
-        let cfg = NSImage.SymbolConfiguration(pointSize: r.height, weight: .semibold).applying(.preferringMulticolor())
-        guard let img = NSImage(systemSymbolName: name, accessibilityDescription: nil)?.withSymbolConfiguration(cfg) else { return }
-        let s = img.size, k = min(r.width / max(1, s.width), r.height / max(1, s.height))
-        let dst = CGRect(x: r.midX - s.width * k / 2, y: r.midY - s.height * k / 2, width: s.width * k, height: s.height * k)
-        NSGraphicsContext.saveGraphicsState()
-        NSGraphicsContext.current = NSGraphicsContext(cgContext: g, flipped: true)
-        img.draw(in: dst, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
-        NSGraphicsContext.restoreGraphicsState()
     }
 
     // MARK: 天空

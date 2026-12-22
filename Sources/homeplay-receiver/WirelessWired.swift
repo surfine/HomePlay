@@ -15,10 +15,7 @@ extension Wireless {
     // MARK: 有线（USB）路径：usbmuxd carkit 流上跑同一套 iAP2 核心；
     // 手机报 0x4300 时回有线版开会话（AV 走它自己的 NCM 网口连回控制口），不需要 Wi-Fi。
     static func runWired(_ o: Options, server: WSServer) -> Never {
-        let identity: Iap2MfiIdentity
-        do { identity = try Iap2MfiIdentity(directory: o.identityDir) }
-        catch { note("身份加载失败：\(error)"); exit(2) }
-        note("身份自检通过（证书 \(identity.certificate.count) 字节，内容不打印）")
+        let identity = loadIdentity(directory: o.identityDir)
 
         let store = PairingStore()
         let (s, h264) = makeSession(o: o, server: server, store: store, identity: identity) { $0.probeForPhone = false }   // 有线不用 _carplay-ctrl 探测，手机直接连回来
@@ -39,10 +36,7 @@ extension Wireless {
         server.onConnect = { conn in
             server.sendText(Wire.helloJSON(name: "CarPlay (有线)", width: o.width, height: o.height), to: conn)
             if let m = Wireless.lastCornerMask { server.sendText(m, to: conn) }
-            if let config = h264.lastConfig { server.sendBinary(config, to: conn) }
-            if let json = Wireless.cachedNowPlaying() { server.sendText(json, to: conn) }
-            if let art = Wireless.cachedArtwork() { server.sendText(art, to: conn) }
-            for text in Wireless.cachedTelephony() { server.sendText(text, to: conn) }
+            replayMediaState(h264, server: server, to: conn)
             s.requestKeyframe()
         }
         server.onText = { text in

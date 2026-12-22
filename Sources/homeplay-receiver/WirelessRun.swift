@@ -14,10 +14,7 @@ import Wire
 extension Wireless {
     static func run(_ o: Options, server: WSServer) -> Never {
         // 1 身份（自备）
-        let identity: Iap2MfiIdentity
-        do { identity = try Iap2MfiIdentity(directory: o.identityDir) }
-        catch { note("身份加载失败：\(error)"); exit(2) }
-        note("身份自检通过（证书 \(identity.certificate.count) 字节，内容不打印）")
+        let identity = loadIdentity(directory: o.identityDir)
 
         // 2 网络：接收端地址、Wi-Fi MAC、信道
         guard let ip = NetInfo.ipv4(o.iface) else { note("网卡 \(o.iface) 没有 IPv4 地址（要和 iPhone 在同一个局域网）"); exit(6) }
@@ -181,10 +178,7 @@ extension Wireless {
             server.sendText(Wire.helloJSON(name: "CarPlay (无线)", width: o.width, height: o.height), to: conn)
             if let m = Wireless.lastCornerMask { server.sendText(m, to: conn) }
             if let info = Wireless.wifiInfoPayload(ssid: ssid) { server.sendText(info, to: conn) }
-            if let cfg = h264.lastConfig { server.sendBinary(cfg, to: conn) }
-            if let json = Wireless.cachedNowPlaying() { server.sendText(json, to: conn) }
-            if let art = Wireless.cachedArtwork() { server.sendText(art, to: conn) }
-            for text in Wireless.cachedTelephony() { server.sendText(text, to: conn) }
+            replayMediaState(h264, server: server, to: conn)
             if let phones = Wireless.cachedPhones() { server.sendText(phones, to: conn) }
             s.requestKeyframe()
         }

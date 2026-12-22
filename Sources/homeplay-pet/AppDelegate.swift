@@ -197,9 +197,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     /// 激活时要有主菜单栏（否则菜单栏空白）。命令本体仍在右键/状态栏菜单里；
     /// 这里按 Mac 惯例放「关于 / 隐藏 / 结束」和两个最常用动作。
-    func rebuildMainMenu() { installMainMenu() }
-
-    private func installMainMenu() {
+    private func rebuildMainMenu() {
         let main = NSMenu()
         let appItem = NSMenuItem(); main.addItem(appItem)
         let appMenu = NSMenu()
@@ -262,7 +260,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         window?.orderOut(nil)               // 不结束 App：状态栏图标还在，随时显示回来
         // 明确隐藏＝马上关摄像头，不等遮挡防抖；用户看不见它时不该亮绿点。
         if gazeFollow {
-            gazeOccludeWork?.cancel(); gazeOccludeWork = nil
+            cancelGazeOcclusionPause()
             if GazeTracker.shared.setPaused(true) {
                 appendDiag("gaze.log", "camera pause: pet hidden")
             }
@@ -277,7 +275,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         w.makeKeyAndOrderFront(nil)
         view.setOccluded(false)             // 恢复主循环；实际遮挡状态下一次通知会校正
-        gazeOccludeWork?.cancel(); gazeOccludeWork = nil
+        cancelGazeOcclusionPause()
         resumeGazeIfPossible("pet shown")
     }
 
@@ -700,6 +698,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             exit(ok ? 0 : 1)
         }
         // 基准/截图不碰真实 LaunchAgent、配置和麦克风权限：它们是诊断进程，不能改用户的常驻接收器。
+        let enableDesktopServices = snapshotPath == nil && benchSeconds == 0
         let diagnosticRun = benchSeconds > 0 || snapshotPath != nil || Self.isDiagnosticRun
         if !diagnosticRun {
             ReceiverAgent.migrateIfNeeded()   // 升级：把 LaunchAgent 指到新布局的接收器路径
@@ -712,10 +711,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
             // 作业曾因端口冲突 exit(0) 会一直停着；开机/启动时轻轻催一下（已在跑则无操作）。
             if ReceiverAgent.isInstalled { _ = ReceiverAgent.kickstart() }
-        }
-        // 麦克风不再在启动时索取：只在用户第一次真正进入 CarPlay / 主动叫 Siri 时申请。
-        // 这里只把当前状态写给接收器做诊断，不触发系统授权框。
-        if !diagnosticRun {
+            // 只記錄目前的麥克風授權狀態。進入 CarPlay 或呼叫 Siri 時才會請求授權。
             writeMicStatus(Self.micStatusText(AVCaptureDevice.authorizationStatus(for: .audio)))
         }
         // 上次的位置与大小（给了 --at / --size / --snapshot 就不动它，也不写回）
@@ -750,7 +746,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         view.onTouch = { [weak self] x, y, down in self?.client?.sendTouch(x: x, y: y, down: down) }
         view.carVideo.send = { [weak self] s in self?.client?.sendRaw(s) }
         // Mac 內建 AirPlay 接收器在播影片：桌寵好奇地看著那個視窗（只讀視窗清單，不錄畫面）
-        if snapshotPath == nil, benchSeconds == 0 {
+        if enableDesktopServices {
             AirPlayWatch.onChange = { [weak self] on in
                 guard let self else { return }
                 let now = CACurrentMediaTime()
@@ -824,12 +820,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         else if let vf = NSScreen.main?.visibleFrame {
             window.setFrameOrigin(NSPoint(x: vf.maxX - size.width - 24, y: vf.minY + 24))
         }
-        installMainMenu()
+        rebuildMainMenu()
 
         window.makeKeyAndOrderFront(nil)
         window.makeFirstResponder(view)
         if remember { watchWindowFrame() }
-        if snapshotPath == nil && benchSeconds == 0 { watchOcclusion() }
+        if enableDesktopServices { watchOcclusion() }
         // 換螢幕／拔掉外接螢幕後，如果桌寵整個跑到可見區域外，把它拉回來
         NotificationCenter.default.addObserver(forName: NSApplication.didChangeScreenParametersNotification, object: nil, queue: .main) { [weak self] _ in
             guard let self, let w = self.window else { return }
@@ -840,11 +836,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             log("window rescued to visible screen")
         }
         // 狀態列常駐入口：桌寵被全螢幕蓋住或拖丟時，選單／關於／結束仍找得到（accessory App 沒有主選單列）
-        if snapshotPath == nil && benchSeconds == 0 { installStatusItem() }
+        if enableDesktopServices { installStatusItem() }
         // 全局 .magnify 监听在架构上收不到非激活面板的手势（magnify=30 是 AppKit 给目标 App
         // 合成的）；真正的全局捏合是下面的 MultitouchSupport 接触帧（TrackpadPinch），
         // 本地 magnify 只在 App 已激活时作为后备，⌥＋双指滚动仍然可用。
-        if snapshotPath == nil && benchSeconds == 0 {
+        if enableDesktopServices {
             globalMagnify = NSEvent.addGlobalMonitorForEvents(matching: [.magnify]) { [weak self] e in
                 guard let self, let w = self.window else { return }
                 let inside = w.frame.contains(NSEvent.mouseLocation)
@@ -916,11 +912,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         // 房间光线：默认开；快照/基准不碰摄像头，保持可复现的棚拍环境。
-        if snapshotPath == nil, benchSeconds == 0, roomLightOn {
+        if enableDesktopServices, roomLightOn {
             startRoomLight(announce: false)
         }
         // 上次打开过「跟随我」：登录后自动恢复（权限已授权时不会再弹窗）
-        if snapshotPath == nil, benchSeconds == 0, gazeFollow {
+        if enableDesktopServices, gazeFollow {
             startGazeFollow(announce: false)
         }
         if let v = initialView {
@@ -948,7 +944,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 过手机（ignoredPhones 非空）也不自动进场，避免每次启动都弹配对。
         let cfg = ReceiverLauncher.loadConfig()
         let freshInstall = !FileManager.default.fileExists(atPath: ReceiverLauncher.configURL().path)
-        if snapshotPath == nil, benchSeconds == 0, endpoint == nil,
+        if enableDesktopServices, endpoint == nil,
            freshInstall || (cfg.phone.isEmpty && cfg.ignoredPhones.isEmpty) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 6.5) { [weak self] in
                 guard let self, !self.view.showingVideo, self.client == nil else { return }
@@ -958,7 +954,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         // 已经配过手机：安静地挂到后台 receiver 上。没画面就不弹「连接中」，
         // iPhone 一旦连上就自动出画面——打开桌宠即可用，不用再重按。
-        if snapshotPath == nil, benchSeconds == 0, endpoint == nil, !cfg.phone.isEmpty, Onboarding.done {
+        if enableDesktopServices, endpoint == nil, !cfg.phone.isEmpty, Onboarding.done {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
                 guard let self, !self.view.showingVideo, self.client == nil, !self.userStopped else { return }
                 let target = "ws://127.0.0.1:\(ReceiverLauncher.port())"
@@ -1126,7 +1122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             self.view.setOccluded(!visible)
             NowPlayingPoller.shared.paused = !visible
             if visible {
-                self.gazeOccludeWork?.cancel(); self.gazeOccludeWork = nil
+                self.cancelGazeOcclusionPause()
                 self.resumeGazeIfPossible("pet visible")
             } else {
                 self.scheduleGazePauseIfCovered()
@@ -1134,10 +1130,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    private func cancelGazeOcclusionPause() {
+        gazeOccludeWork?.cancel(); gazeOccludeWork = nil
+    }
+
     /// 被完全遮住 4 秒后才关摄像头：切一次全屏或 Space 不至于立刻停掉再重启。
     /// 手动隐藏走 hidePet 的立即暂停，不受这个宽限影响。
     private func scheduleGazePauseIfCovered() {
-        gazeOccludeWork?.cancel(); gazeOccludeWork = nil
+        cancelGazeOcclusionPause()
         guard gazeFollow || roomLightOn else { return }
         let work = DispatchWorkItem { [weak self] in
             guard let self, self.gazeFollow || self.roomLightOn, self.view.occluded else { return }
@@ -1162,8 +1162,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// 暂停 CarPlay：请接收器结束手机会话并退出（launchd 不会再拉起），手机离开驾驶状态。
     /// minutes＝nil 暂停到用户自己继续；有值就到点自动继续。下次登录接收器照常常驻、自动连。
     func pauseCarPlay(minutes: Double?) {
-        handoffFreeze = false
-        handoffTimeoutWork?.cancel(); handoffTimeoutWork = nil
+        clearHandoffFreeze()
         awayWork?.cancel(); awayWork = nil
         userStopped = true; reconnectTimer?.invalidate(); reconnectTimer = nil
         switchingPhone = false
@@ -1173,8 +1172,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         isLive = false
         if view.showingVideo { view.showVideo(false) }
         view.mood.disconnected = false
-        pauseResumeTimer?.invalidate(); pauseResumeTimer = nil
-        CarPlayOverlayState.pauseUntil = nil
+        clearPause()
         if let minutes {
             let until = Date().addingTimeInterval(minutes * 60)
             CarPlayOverlayState.pauseUntil = until
@@ -1217,19 +1215,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         PhoneNowPlayingBridge.shared.clear()
         client?.onLive = nil; client?.close(); client = nil
         view.face.status = .notConnected
-        CarPlayOverlayState.needsPairing = false
-        CarPlayOverlayState.pairingHost = nil
-        CarPlayOverlayState.pairingStale = false
-        CarPlayOverlayState.pairingSucceededAt = nil
-        CarPlayOverlayState.wifiHelp = false
-        CarPlayOverlayState.wifiNeedsPassword = false
-        CarPlayOverlayState.needsTrust = false
-        CarPlayOverlayState.needsCable = false
-        CarPlayOverlayState.bluetoothPairing = false
-        CarPlayOverlayState.bluetoothPairFailed = false
+        CarPlayOverlayState.clearConnectionGuide()
         quietAttach = false
-        handoffFreeze = false
-        handoffTimeoutWork?.cancel(); handoffTimeoutWork = nil
+        clearHandoffFreeze()
         view.mood.show(.wink, for: 0.6, now: CACurrentMediaTime())
         log("connect cancelled")
     }
@@ -1238,15 +1226,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func switchPhone(to address: String) {
         guard !(CarPlayPhoneBook.isCurrent(address) && isLive) else { return }   // 正在直播时点当前那台：不动
         switchingPhone = true
-        CarPlayOverlayState.wifiHelp = false
-        CarPlayOverlayState.wifiNeedsPassword = false
-        CarPlayOverlayState.needsTrust = false
-        CarPlayOverlayState.needsCable = false
-        CarPlayOverlayState.bluetoothPairing = false
-        CarPlayOverlayState.bluetoothPairFailed = false
+        CarPlayOverlayState.clearTransportPrompts()
         quietAttach = false
-        handoffFreeze = false
-        handoffTimeoutWork?.cancel(); handoffTimeoutWork = nil
+        clearHandoffFreeze()
         view.face.status = .connecting
         ReceiverLauncher.savePhone(address)
         ReceiverAgent.syncPhone()
@@ -1361,14 +1343,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func pairNewPhone() {
         switchingPhone = true
-        handoffFreeze = false
-        handoffTimeoutWork?.cancel(); handoffTimeoutWork = nil
-        CarPlayOverlayState.wifiHelp = false
-        CarPlayOverlayState.wifiNeedsPassword = false
-        CarPlayOverlayState.needsTrust = false
-        CarPlayOverlayState.needsCable = false
-        CarPlayOverlayState.bluetoothPairing = false
-        CarPlayOverlayState.bluetoothPairFailed = false
+        clearHandoffFreeze()
+        CarPlayOverlayState.clearTransportPrompts()
         CarPlayOverlayState.needsPairing = true
         CarPlayOverlayState.pairingHost = nil
         if let c = client {
@@ -1421,9 +1397,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         log("handoff: holding last frame")
     }
 
-    private func endHandoffFreeze(_ state: String) {
+    private func clearHandoffFreeze() {
         handoffFreeze = false
         handoffTimeoutWork?.cancel(); handoffTimeoutWork = nil
+    }
+
+    private func endHandoffFreeze(_ state: String) {
+        clearHandoffFreeze()
         log("handoff: \(state)")
         if state == "failed", !isLive {
             view.showVideo(false)
@@ -1470,8 +1450,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 return
             }
             if live, self.handoffFreeze {
-                self.handoffFreeze = false
-                self.handoffTimeoutWork?.cancel(); self.handoffTimeoutWork = nil
+                self.clearHandoffFreeze()
                 log("handoff: wireless frame arrived")
             }
             let wasQuiet = self.quietAttach
@@ -1488,16 +1467,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 self.reconnectStep = 0; self.disconnectedAt = nil; self.health.reset(now: now)
                 self.awayWork?.cancel(); self.awayWork = nil
                 self.switchingPhone = false
-                CarPlayOverlayState.needsPairing = false
-                CarPlayOverlayState.pairingHost = nil
-                CarPlayOverlayState.pairingStale = false
-                CarPlayOverlayState.pairingSucceededAt = nil
-                CarPlayOverlayState.wifiHelp = false
-                CarPlayOverlayState.wifiNeedsPassword = false
-                CarPlayOverlayState.needsTrust = false
-                CarPlayOverlayState.needsCable = false
-                CarPlayOverlayState.bluetoothPairing = false
-                CarPlayOverlayState.bluetoothPairFailed = false
+                CarPlayOverlayState.clearConnectionGuide()
                 self.view.nod()
                 if self.view.mood.disconnected {
                     self.view.mood.disconnected = false
@@ -1515,6 +1485,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         c.onFrameReceived = { [weak self] in self?.health.frameReceived(now: CACurrentMediaTime()) }
+        // 被门控丢掉的帧（重建后还在等关键帧）：让健康检查进入「等关键帧」，按 0.9 s 继续要、10 s 等不到就重连
+        c.onFrameGated = { [weak self] in self?.health.frameGated(now: CACurrentMediaTime()) }
         c.onText = { s in
             if s.contains("\"type\":\"cornerMask\"") {   // 學圓角的那一次連線：桌寵暫時縮放補黑
                 if let data = s.data(using: .utf8), let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
@@ -1821,8 +1793,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
     private func toggle() {
         if !view.showingVideo, resumeFromBackground() { return }
-        handoffFreeze = false
-        handoffTimeoutWork?.cancel(); handoffTimeoutWork = nil
+        clearHandoffFreeze()
         if view.showingVideo {
             pauseCarPlay(minutes: nil)         // 退出＝暫停到使用者自己繼續（重按、空格或選單）
         } else if let endpoint {
@@ -1990,6 +1961,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .rebuild:
             log("health \(why)：重建解码（第 \(health.totalRebuilds) 次）并要关键帧")
             view.decoder.rebuild(); client?.requestKeyframe()
+            health.waitingForKeyframe(now: CACurrentMediaTime())
         case .giveUp:
             log("health 视频恢复失败：断开重连")
             client?.close()   // 走 onLive(false) → 重连

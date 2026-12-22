@@ -30,6 +30,23 @@ enum CarPlayOverlayState {
     static var pairDeadline: Double?       // 這一輪配對還剩到幾時（CACurrentMediaTime）
     static var pairingViaCable = false     // 手機插著線、receiver 暫緩開畫面等配對（60 秒後先用有線）
     static var pairFailReason: String?     // noResponse＝叫不到手機；notConfirmed＝手機上沒點「配對」
+    static func clearConnectionGuide() {
+        needsPairing = false
+        pairingHost = nil
+        pairingStale = false
+        pairingSucceededAt = nil
+        clearTransportPrompts()
+    }
+
+    static func clearTransportPrompts() {
+        wifiHelp = false
+        wifiNeedsPassword = false
+        needsTrust = false
+        needsCable = false
+        bluetoothPairing = false
+        bluetoothPairFailed = false
+    }
+
     /// 淡入淡出 0.3 秒
     static func nextAlpha(_ a: CGFloat, target: CGFloat, dt: Double) -> CGFloat {
         let step = CGFloat(dt / 0.3)

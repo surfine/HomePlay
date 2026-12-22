@@ -48,7 +48,6 @@ final class TrackpadPinch {
     func markApplied() { lastPinchAt = CACurrentMediaTime() }
 
     private var devices: [UnsafeMutableRawPointer] = []
-    private var handleRef: UnsafeMutableRawPointer?
     private var startFn: MTDeviceStart?
     private var stopFn: MTDeviceStop?
     /// 上次真正套用缩放时的指距。没套用的帧不更新它：慢慢捏时每帧变化很小，要累积起来才不会被吞掉。
@@ -99,7 +98,6 @@ final class TrackpadPinch {
             startFn?(device, 0)
             devices.append(device)
         }
-        handleRef = h
         return devices.count
     }
 
