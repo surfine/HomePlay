@@ -29,6 +29,14 @@ final class VideoHealth {
     private var lastRebuildAt = -1e9
     private var rebuildTimes: [Double] = []
     private var recovering = false
+    /// 正在等一张关键帧（解码器重建后、或关键帧被门控丢掉时的窗口）。
+    /// 这个状态里帧在进但解不出来是正常的，不该判停滞、更不该烧重建预算：
+    /// 只要按 0.9 s 限流继续要关键帧即可。对应 WinPlay 的 waitingKeyframe。
+    private var awaitingKeyframe = false
+    /// 进入「等关键帧」状态的时间：超过 `keyframeWaitLimit` 还没等到，就当这次恢复失败。
+    private var awaitingSince = -1e9
+    /// 等关键帧的上限：这么久还没等到，说明手机不再送关键帧，重建也没用。
+    static let keyframeWaitLimit: Double = 10
 
     init(now: Double) { lastDecodeAt = now }
     func reset(now: Double) {
@@ -36,15 +44,36 @@ final class VideoHealth {
         recovering = false; lastKeyframeAsk = -1e9
         // 新的一次直播是新的恢复预算：否则一次坏网络用完整 6 次后，后续每次重连都会立刻放弃
         rebuildTimes.removeAll(); totalRebuilds = 0
+        awaitingKeyframe = false; awaitingSince = -1e9
     }
     func frameReceived(now: Double) { received += 1; lastReceiveAt = now }
+    /// 帧到了但被解码器门控丢掉（重建后还没拿到关键帧）：这不算「收到却没解出」，
+    /// 否则会误判停滞并烧掉重建预算，把可恢复的卡顿变成黑屏。
+    func frameGated(now: Double) {
+        lastReceiveAt = now
+        if !awaitingKeyframe { awaitingKeyframe = true; awaitingSince = now }
+    }
+    /// 解码器重建完成、正在等一张关键帧。
+    func waitingForKeyframe(now: Double) {
+        if !awaitingKeyframe { awaitingKeyframe = true; awaitingSince = now }
+    }
     func frameDecoded(now: Double) {
         decoded += 1; receivedAtLastDecode = received; lastDecodeAt = now; recovering = false
+        awaitingKeyframe = false
     }
     /// 解码报错：不等 2.5 s，直接按停滞处理
-    func decodeError(now: Double) -> Action { (!recovering || now - lastRebuildAt > 8) ? rebuild(now) : keyframeOrNone(now) }
+    func decodeError(now: Double) -> Action {
+        // 正在等关键帧时报错是正常的（那些 P 帧本来就不该解），别在这里烧预算
+        if awaitingKeyframe { return keyframeOrNone(now) }
+        return (!recovering || now - lastRebuildAt > 8) ? rebuild(now) : keyframeOrNone(now)
+    }
 
     func check(now: Double) -> Action {
+        // 等关键帧：帧在进但解不出来是预期内的，只要继续要关键帧，不重建。
+        if awaitingKeyframe {
+            if now - awaitingSince > Self.keyframeWaitLimit { return .giveUp }
+            return keyframeOrNone(now)
+        }
         // 还在进帧（最近 2.5 s 有）才算停滞；流停了＝静止画面
         guard received - receivedAtLastDecode >= 3, now - lastDecodeAt > 2.5, now - lastReceiveAt < 2.5 else { return .none }
         if !recovering || now - lastRebuildAt > 8 { return rebuild(now) }
@@ -68,6 +97,25 @@ final class VideoDecoder {
     private var session: VTDecompressionSession?
     private let ci = CIContext(options: [.cacheIntermediates: false])
     private let queue = DispatchQueue(label: "pet.decode")
+    /// 解码会话的世代号。每次重建/换配置都 +1。
+    /// VideoToolbox 的解码回呼是异步的：重建后旧会话的迟到回呼仍会到达，
+    /// 若不核对世代，这些回呼会把新会话的统计搅乱（旧会话的解码成功算成新的、
+    /// 旧会话的报错算成新的停滞），白白烧掉重建预算。
+    /// 对应 WinPlay video-decoder.js 的 generation 栅栏。
+    /// 在解碼佇列上寫、在 VideoToolbox 的回呼執行緒上讀，所以用 stateLock 保護。
+    private var _generation: UInt64 = 0
+    private var generation: UInt64 {
+        stateLock.lock(); defer { stateLock.unlock() }
+        return _generation
+    }
+    private func bumpGeneration() {
+        stateLock.lock(); _generation &+= 1; stateLock.unlock()
+    }
+    /// 重建后必须先收到关键帧（IDR）才继续解码。
+    /// 重建解码会话后，之前累积的 P 帧引用的参考帧已经随旧会话消失，
+    /// 硬解只会花屏；此时应丢弃这些 P 帧，等一张关键帧重新起链。
+    /// 对应 WinPlay videoFrameGate 的 waitingKeyframe、DiPlay VideoReferenceChain。
+    private var awaitingKeyframe = true
     /// `busy` 在解碼回呼執行緒上讀、在主執行緒上清；`size` 在解碼佇列上寫、在主執行緒上讀。
     /// 兩者都不能裸露。
     private let stateLock = NSLock()
@@ -96,6 +144,8 @@ final class VideoDecoder {
     private func releasePresent() { stateLock.lock(); busy = false; stateLock.unlock() }
 
     /// 用上一份 config 重建解码会话（停滞恢复用）。lastConfig 只在解碼佇列上读写。
+    /// 重建＝换代＋重新等一张关键帧：旧会话的参考帧已经没了，
+    /// 这期间送进来的 P 帧一律丢掉，等关键帧重新起链。
     func rebuild() {
         queue.async { [self] in
             guard let c = lastConfig else { return }
@@ -105,6 +155,9 @@ final class VideoDecoder {
 
     func configure(codec: UInt8, record: Data, width: Int, height: Int) {
         queue.async { [self] in
+            // 换配置＝换解码会话：换代，并重新要求一张关键帧。
+            bumpGeneration()
+            awaitingKeyframe = true
             lastConfig = (codec, record, width, height)
             var fmt: CMVideoFormatDescription?
             var st: OSStatus = noErr
@@ -151,8 +204,24 @@ final class VideoDecoder {
     }
 
     /// `from` 允许直接传整条 wire 消息（前 11 字节是头），省一次 Array 切片拷贝。
-    func decode(annexB: [UInt8], from offset: Int = 0) {
+    /// `isKeyframe`：这帧是不是关键帧（IDR）。重建解码会话后，在拿到第一张 IDR 之前
+    /// 只丢帧不送解码——那些 P 帧的参考帧已经随旧会话消失，硬解只会花屏。
+    /// `onAccepted` / `onGated`：这帧送进解码器 / 被门控丢掉时调用（主线程）。
+    /// 由门控结果决定走哪一条，调用方才能把「收到却没解出」和「还没到关键帧」分开算：
+    /// 否则门控丢的帧照样计入 received，会误判停滞并烧掉重建预算，把可恢复的卡顿变成黑屏。
+    func decode(annexB: [UInt8], from offset: Int = 0, isKeyframe: Bool,
+                onAccepted: (() -> Void)? = nil, onGated: (() -> Void)? = nil) {
         queue.async { [self] in
+            let myGeneration = generation
+            // 门控：重建后先等一张关键帧。
+            if awaitingKeyframe {
+                guard isKeyframe else {
+                    if let onGated { DispatchQueue.main.async { onGated() } }
+                    return
+                }
+                awaitingKeyframe = false
+            }
+            if let onAccepted { DispatchQueue.main.async { onAccepted() } }
             guard let format, let session, let block = Self.avcc(annexB, from: offset) else { return }
             var sample: CMSampleBuffer?
             var size = block.dataLength
@@ -162,6 +231,9 @@ final class VideoDecoder {
             // 解码一定要每帧都做（P 帧依赖前一帧）；转贴图在忙时跳过
             VTDecompressionSessionDecodeFrame(session, sampleBuffer: sample, flags: [], infoFlagsOut: nil) { [weak self] st, _, img, _, _ in
                 guard let self else { return }
+                // 世代栅栏：这是被换掉的旧解码会话的迟到回呼，丢掉。
+                // 否则旧会话的解码成功会掩盖新会话的停滞、旧会话的报错会白烧重建预算。
+                guard myGeneration == self.generation else { return }
                 guard st == noErr, let img else {
                     if st != noErr { DispatchQueue.main.async { self.onDecodeError?() } }
                     return
@@ -310,6 +382,8 @@ final class ReceiverClient: NSObject, URLSessionWebSocketDelegate {
     var onText: ((String) -> Void)?   // 接收器的狀態文字（例如未配對）
     var onOpen: (() -> Void)?         // WS 真的开了：补发掉线前排队的切换命令
     var onFrameReceived: (() -> Void)?   // 主线程
+    /// 帧到了但被解码器门控丢掉（重建后还在等关键帧）：不算「收到却没解出」。
+    var onFrameGated: (() -> Void)?   // 主线程
     /// 主动换线时旧连接的回调必须作废；否则旧 socket 的迟到结束会把新会话打回“重连中”。
     /// task / session / 首帧标记都收在这把锁下：写入在 main，读取在 URLSession 的回调线程。
     private let stateLock = NSLock()
@@ -419,17 +493,22 @@ final class ReceiverClient: NSObject, URLSessionWebSocketDelegate {
             log("VIDEO_CONFIG \(w)x\(h) codec=\(b[2] == 2 ? "HEVC" : "H.264")")
             decoder.configure(codec: b[2], record: Data(b[11...]), width: w, height: h)
         } else if b[0] == 2, b.count >= 11 {
-            decoder.decode(annexB: b, from: 11)
-            DispatchQueue.main.async { [weak self] in
+            // wire 帧头： [2][streamType][flags bit0=keyframe][pts u64][Annex B]
+            let isKeyframe = (b[2] & 1) == 1
+            // 收帧统计由解码器按门控结果回报：被门控丢掉的帧不算「收到却没解出」。
+            decoder.decode(annexB: b, from: 11, isKeyframe: isKeyframe,
+                           onAccepted: { [weak self] in
                 guard let self, !self.isClosedByUs() else { return }
                 self.onFrameReceived?()
-            }
-            if takeFirstFrame() {
-                DispatchQueue.main.async { [weak self] in
-                    guard let self, !self.isClosedByUs() else { return }
+                // 首帧闩锁：真正送进解码器才算直播开始（门控丢的帧不算）
+                if self.takeFirstFrame() {
                     self.onLive?(true)
                 }
-            }
+            },
+                           onGated: { [weak self] in
+                guard let self, !self.isClosedByUs() else { return }
+                self.onFrameGated?()
+            })
         }
     }
     func sendTouch(x: Double, y: Double, down: Bool) {

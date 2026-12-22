@@ -83,19 +83,32 @@ App 有 Developer ID 签名并通过 Apple 公证，解压后直接打开。想�
 
 ## 隐私与权限
 
-HomePlay 没有账号，也没有 telemetry。唯一会自己联网的是天气表盘：用大致位置向 Open-Meteo 查当地天气。权限按功能逐项申请：
+HomePlay 没有账号，也没有 telemetry。这些功能会联网：
+
+| 功能 | 发出去的内容 | 发给谁 |
+|---|---|---|
+| 天气 | 大致位置 | Open-Meteo |
+| 歌词（默认开启，可在设置里关） | 歌名、歌手和时长 | LRCLIB，找不到时再问酷狗、QQ 音乐 |
+| ClioTalk | 你说的话转成的文字，以及回答要用到的资料（例如日历里的几条日程） | 你选的 Anthropic 或 DeepSeek；选 Apple Intelligence 或 LM Studio 时在这台 Mac 上回答 |
+| ClioTalk 网页搜索 | 搜索词 | Anthropic 或 DeepSeek |
+| Safari、网页 App、食谱 | 和普通浏览器一样 | 你打开的网站；搜索用 Google |
+| App 图标、Wi-Fi 登录检查 | 不含个人资料的普通请求 | Apple |
+
+权限按功能逐项申请：
 
 | 权限 | 什么时候会问 | 拒绝后 |
 |---|---|---|
 | 相机 | 开启「跟随我」或「房间光线」时 | 桌宠本身照常使用 |
-| 麦克风 | 第一次进入 CarPlay 通话／Siri 时 | CarPlay 画面与触控仍可用 |
+| 麦克风 | 第一次用 CarPlay 通话、Siri 或 ClioTalk 时 | CarPlay 画面与触控仍可用；ClioTalk 不能用说的 |
 | 蓝牙 | 第一次配对 iPhone 时 | 可用 USB 连接 |
 | 局域网 | 接收 iPhone 的 CarPlay 画面时 | 无法使用 CarPlay |
 | 位置（大致） | 天气表盘第一次出现时 | 天气表盘显示上次的城市或不显示天气 |
-| 日历 | 开启日历表盘时 | 其他表盘照常使用 |
+| 日历、提醒事项 | 开启日历表盘，或让 ClioTalk 查日程、提醒时 | 其他功能照常使用 |
+| 通讯录 | 设置信息，或让 ClioTalk 找人时 | 信息只显示号码或邮箱 |
+| 照片 | 使用「照片」小组件时 | 其他小组件照常使用 |
 | Automation | 开启 Mac Now Playing 时 | 其他功能照常使用 |
 
-相机画面只在本机处理，不存档、不上传。无线 CarPlay 需要 Wi-Fi 凭据时，由用户在菜单中填一次，存成本机 0600 文件；不读系统钥匙串。
+相机画面只在本机处理，不存档、不上传。无线 CarPlay 需要 Wi-Fi 凭据时，由用户在菜单中填一次，存成本机 0600 文件，不会去读钥匙串里的 Wi-Fi 密码。ClioTalk 的 API 密钥存在这台 Mac 的钥匙串里。
 
 ## 从源代码编译
 

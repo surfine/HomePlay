@@ -167,13 +167,19 @@
   addEventListener('pointerdown', warm, { once: true, passive: true });
   addEventListener('keydown', warm, { once: true });
 
-  let over = false, overTimer = [], locked = 0, clicks = [];
+  let over = false, overTimer = [], locked = 0, clicks = [], heroRaf = 0, lastPtrX = 0, lastPtrY = 0;
   const clearOver = () => { overTimer.forEach(clearTimeout); overTimer = []; };
   addEventListener('pointermove', e => {
     if (Date.now() < locked || over) return;
-    const r = heroEl.getBoundingClientRect();
-    const dx = Math.max(r.left - e.clientX, 0, e.clientX - r.right), dy = Math.max(r.top - e.clientY, 0, e.clientY - r.bottom);
-    hero.set(Math.hypot(dx, dy) < 160 ? 'thinking' : 'idle');
+    lastPtrX = e.clientX; lastPtrY = e.clientY;
+    if (heroRaf) return;
+    heroRaf = requestAnimationFrame(() => {
+      heroRaf = 0;
+      if (Date.now() < locked || over) return;
+      const r = heroEl.getBoundingClientRect();
+      const dx = Math.max(r.left - lastPtrX, 0, lastPtrX - r.right), dy = Math.max(r.top - lastPtrY, 0, lastPtrY - r.bottom);
+      hero.set(Math.hypot(dx, dy) < 160 ? 'thinking' : 'idle');
+    });
   }, { passive: true });
   heroEl.addEventListener('pointerenter', () => {
     over = true; clearOver();

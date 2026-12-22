@@ -299,6 +299,38 @@ func runTransportSuites() {
         c.cancel(); screen.stop()
     }
 
+    // MARK: WebSocket 对端断线：连接要摘掉，hasClients 不能一直算着它
+    suite("transport-ws-peer-gone") {
+        let port = UInt16.random(in: 40000...60000)
+        let ws = try! WSServer(port: port); ws.start()
+        let q = DispatchQueue(label: "t.wsclient")
+        func client() -> NWConnection {
+            let params = NWParameters.tcp
+            params.defaultProtocolStack.applicationProtocols.insert(NWProtocolWebSocket.Options(), at: 0)
+            // ws 要用 URL 端点才会握手
+            let c = NWConnection(to: .url(URL(string: "ws://127.0.0.1:\(port)/")!), using: params)
+            c.start(queue: q)
+            return c
+        }
+        // 直接断（桌宠被杀）
+        let a = client()
+        expect(waitUntil { ws.hasClients }, "client connected")
+        a.cancel()
+        expect(waitUntil { !ws.hasClients }, "peer vanished: connection removed")
+        // 正常关闭（WS close frame）
+        let b = client()
+        expect(waitUntil { ws.hasClients }, "second client connected")
+        let md = NWProtocolWebSocket.Metadata(opcode: .close); md.closeCode = .protocolCode(.goingAway)
+        b.send(content: nil, contentContext: NWConnection.ContentContext(identifier: "close", metadata: [md]), isComplete: true, completion: .contentProcessed { _ in })
+        expect(waitUntil { !ws.hasClients }, "clean close: connection removed")
+        // 还在线的不能被 ping 误摘
+        let c = client()
+        expect(waitUntil { ws.hasClients }, "third client connected")
+        Thread.sleep(forTimeInterval: 5.5)
+        expect(ws.hasClients, "live client survives the keep-alive ping")
+        c.cancel(); b.cancel()
+    }
+
     // MARK: 事件通道
     suite("transport-event-channel") {
         let sealer = XorSealer()

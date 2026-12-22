@@ -199,14 +199,14 @@ ${head(c, { title: c.title, description: c.description, canonicalPath: c.path, i
 <link rel="stylesheet" href="/home.css?v=${HOME_CSS_V}">
 </head>
 <body class="pv home" data-renders="${R}" data-renders-v='${rendersVersions(R)}' data-hello="${HELLO}" data-hello-v='${helloVersions()}'>
-<img class="share-fallback" src="/media/share-square.jpg" width="512" height="512" alt="" hidden loading="lazy">
+<img class="share-fallback" src="/media/share-square.jpg" width="512" height="512" alt="" hidden loading="lazy" fetchpriority="low">
 <a class="skip" href="#main">${c.skip}</a>
 <header class="pv-bar"><div class="wrap">
   ${brand}
   <nav class="pv-nav" aria-label="${attr(c.navLabel)}"><span class="pv-nav-eyes" aria-hidden="true">👀</span><i class="pv-nav-thumb" aria-hidden="true"></i><a class="home-nav-new" href="${c.path}${PREVIEW_SLUG}">${preview[c.lang].homeNav}</a>${c.nav.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}<a class="pv-nav-out" href="${c.path}${HISTORY_SLUG}">${history[c.lang].navLink}</a></nav>
   <div class="end"><nav class="langs" aria-label="${attr(c.langLabel)}">${langLinks}</nav></div>
 </div></header>
-<main id="main">
+<main id="main" tabindex="-1">
 
 <section class="home-hero" id="top" aria-labelledby="home-h1"><div class="wrap home-hero-grid">
   <div class="pv-hero-copy home-hero-copy">
@@ -233,7 +233,7 @@ ${head(c, { title: c.title, description: c.description, canonicalPath: c.path, i
 <section class="pv-sec home-film" id="film"><div class="wrap">
   ${head2(c.secEyebrow.film, c.filmTitle, c.filmLede)}
   <figure class="home-film-fig rv">
-    <video class="home-film-video" controls playsinline preload="none" poster="/media/film/poster.webp" width="1920" height="1080" aria-label="${attr(c.filmLabel)}"><source src="/media/film/homeplay-44s.mp4" type="video/mp4"></video>
+    <video class="home-film-video" controls playsinline preload="none" loading="lazy" poster="/media/film/poster.webp" width="1920" height="1080" aria-label="${attr(c.filmLabel)}"><source src="/media/film/homeplay-44s.mp4" type="video/mp4"></video>
     <figcaption><a href="https://www.bilibili.com/video/BV1rTnz6YEmM/">${c.filmBili}</a></figcaption>
   </figure>
 </div></section>
@@ -411,7 +411,7 @@ ${head(c, { title: h.title, description: h.description, canonicalPath, image: `/
 <link rel="stylesheet" href="/history.css?v=${HCSS_V}">
 </head>
 <body class="hist pv">
-<img class="share-fallback" src="/media/share-square.jpg" width="512" height="512" alt="" hidden loading="lazy">
+<img class="share-fallback" src="/media/share-square.jpg" width="512" height="512" alt="" hidden loading="lazy" fetchpriority="low">
 <div class="read-bar" aria-hidden="true"><i></i></div>
 <a class="skip" href="#main">${c.skip}</a>
 <header class="pv-bar"><div class="wrap">
@@ -419,7 +419,7 @@ ${head(c, { title: h.title, description: h.description, canonicalPath, image: `/
   <nav class="pv-nav" aria-label="${attr(h.tocLabel)}"><span class="pv-nav-eyes" aria-hidden="true">👀</span><i class="pv-nav-thumb" aria-hidden="true"></i><a href="#contents">${h.tocLabel}</a><a href="#timeline">${h.timelineTitle}</a><a href="#sources">${h.sourcesTitle}</a><a class="pv-nav-out" href="${c.path}${PREVIEW_SLUG}">${preview[c.lang].homeNav}</a></nav>
   <div class="end"><nav class="langs" aria-label="${attr(c.langLabel)}">${langLinks}</nav></div>
 </div></header>
-<main id="main">
+<main id="main" tabindex="-1">
 <article class="essay">
 
 <section class="h-hero">

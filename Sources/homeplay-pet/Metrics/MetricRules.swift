@@ -114,10 +114,13 @@ enum MetricFormat {
         return String(Int(v.rounded()))
     }
 
-    /// 1 位小數的 GB（1e9，跟 Finder、活動監視器一樣用十進位）
+    /// 記憶體的 GB＝1024³（跟「關於這台 Mac」、活動監視器一致；24 GB 的機器用 1e9 會算成 26）。磁碟才用十進位
+    static func memoryGB(_ v: UInt64) -> Double { Double(v) / 1_073_741_824 }
+
+    /// 1 位小數的記憶體 GB
     static func gigabytes(_ v: UInt64?) -> String {
         guard let v else { return missing }
-        return String(format: "%.1f GB", Double(v) / 1e9)
+        return String(format: "%.1f GB", memoryGB(v))
     }
 
     /// 速率自動挑單位（十進位，跟活動監視器一致）；小於 1 KB/s 算 0

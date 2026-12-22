@@ -20,15 +20,45 @@ enum ClioMessagesTools {
     }
 
     /// 照使用者說的名字找對話：完全相同 > 名字包含 > 參與者的號碼／信箱相同。回傳候選（多個＝要問是哪一個）
-    static func match(_ query: String, in convs: [MsgConversation]) -> [MsgConversation] {
+    /// person＝號碼／信箱屬於通訊錄裡的哪個人
+    static func match(_ query: String, in convs: [MsgConversation],
+                      person: (String) -> Int? = { MessagesContacts.shared.personIndex(for: $0) }) -> [MsgConversation] {
         let q = normalized(query)
         guard !q.isEmpty else { return [] }
         let exact = convs.filter { normalized($0.title) == q }
-        if !exact.isEmpty { return Array(exact.prefix(1)) }
+        if !exact.isEmpty { return onePerPerson(exact, person: person) }
         let contains = convs.filter { normalized($0.title).contains(q) }
         if !contains.isEmpty { return contains }
         let key = HandleKey.make(query)
-        return convs.filter { c in c.participants.contains { HandleKey.make($0) == key } || HandleKey.make(c.chatIdentifier) == key }
+        let hits = convs.filter { c in c.participants.contains { HandleKey.make($0) == key } || HandleKey.make(c.chatIdentifier) == key }
+        let direct = hits.filter { !$0.isGroup }   // 說的是一個人的號碼：先當成跟那個人的對話，不是他在的群組
+        return direct.isEmpty ? hits : onePerPerson(direct, person: person)
+    }
+
+    /// 同一個人的幾個對話（iMessage 與簡訊、號碼與信箱）只留最近那個；同名的不同人、同名的群組都留著，要問是哪一個
+    private static func onePerPerson(_ convs: [MsgConversation], person: (String) -> Int?) -> [MsgConversation] {
+        var seen = Set<String>()
+        return convs.filter { c in
+            if c.isGroup { return true }
+            let h = handle(c)
+            return seen.insert(person(h).map { "person:\($0)" } ?? HandleKey.make(h)).inserted
+        }
+    }
+    private static func handle(_ c: MsgConversation) -> String { c.participants.first ?? c.chatIdentifier }
+
+    /// 列候選給模型：標題相同的要附號碼／信箱（群組附代號與成員），使用者與模型才分得出來、也才指得到
+    static func labels(_ convs: [MsgConversation]) -> [String] {
+        convs.map { c in
+            guard convs.filter({ normalized($0.title) == normalized(c.title) }).count > 1 else { return c.title }
+            return c.isGroup ? "\(c.title) (group \(c.chatIdentifier); members: \(c.participants.joined(separator: ", ")))" : "\(c.title) (\(handle(c)))"
+        }
+    }
+
+    /// 念回來的名字：還有別人同名就帶上號碼／信箱
+    static func spokenName(_ c: MsgConversation, in convs: [MsgConversation],
+                           person: (String) -> Int? = { MessagesContacts.shared.personIndex(for: $0) }) -> String {
+        guard !c.isGroup, match(c.title, in: convs, person: person).count > 1 else { return c.title }
+        return "\(c.title) (\(handle(c)))"
     }
 
     private static func openStore() -> MessagesStore? {
@@ -49,8 +79,9 @@ enum ClioMessagesTools {
     static func displayName(_ contact: String) -> String {
         let c = contact.trimmingCharacters(in: .whitespacesAndNewlines)
         guard lookUpNames, let s = openStore() else { return c }
-        let m = match(c, in: s.conversations(limit: 200))
-        if m.count == 1 { return m[0].title }
+        let convs = s.conversations(limit: 200)
+        let m = match(c, in: convs)
+        if m.count == 1 { return spokenName(m[0], in: convs) }
         if m.isEmpty, let p = contactTarget(c) { return p.name }   // 2.0 imsg：沒有對話的人，照通訊錄的名字念
         return c
     }
@@ -99,7 +130,7 @@ enum ClioMessagesTools {
         }
         guard !found.isEmpty else { return fail("No conversation matches \"\(contact)\". Ask the user for the name as it appears in Messages.") }
         guard found.count == 1 else {
-            return fail("Several conversations match: " + found.prefix(5).map(\.title).joined(separator: ", ") + ". Ask the user which one.")
+            return fail("Several conversations match: " + labels(Array(found.prefix(5))).joined(separator: ", ") + ". Ask the user which one, then call again with the number, email or group id shown in parentheses if there is one.")
         }
         let conv = found[0]
         switch name {

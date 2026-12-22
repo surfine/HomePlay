@@ -266,7 +266,19 @@ if CommandLine.arguments.contains("--selftest") {
     let h4 = VideoHealth(now: 0)
     for t in [29.5, 29.8, 30.0] { h4.frameReceived(now: t) }
     check(h4.check(now: 30.2) == .rebuild, "检查晚到，但最近确有进帧且没解出 → 该重建")
-    // 心情：触发对照
+    // 重建后等关键帧：门控丢帧不算停滞，按 0.9 s 继续要关键帧，10 s 等不到就放弃
+    let h5 = VideoHealth(now: 0)
+    h5.waitingForKeyframe(now: 1)
+    check(h5.check(now: 1) == .requestKeyframe, "等关键帧：立即要一次")
+    for t in [1.2, 1.4, 1.6, 1.8] { h5.frameGated(now: t) }
+    check(h5.check(now: 1.5) == .none && h5.check(now: 1.95) == .requestKeyframe, "等关键帧：0.9 s 限速继续要")
+    check(h5.decodeError(now: 2.0) != .rebuild, "等关键帧时的解码报错不烧重建预算")
+    check(h5.totalRebuilds == 0, "等关键帧期间没有重建")
+    check(h5.check(now: 11.5) == .giveUp, "等 10 s 还没关键帧 → 放弃重连")
+    let h6 = VideoHealth(now: 0)
+    h6.frameGated(now: 1); h6.frameDecoded(now: 1.5)
+    for t in [2.0, 2.5, 3.0] { h6.frameReceived(now: t) }
+    check(h6.check(now: 4.6) == .rebuild, "拿到关键帧后恢复正常判停滞")
     let m = Mood(now: 0)
     check(m.current(now: 1, hour: 14) == .idle, "白天没人碰＝待机")
     check(m.current(now: 10_000, hour: 14) == .idle, "白天闲置再久也不睡")

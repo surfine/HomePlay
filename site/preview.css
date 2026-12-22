@@ -97,7 +97,7 @@
 .pv sup a{color:inherit;text-decoration:none}
 .pv sup a:hover{text-decoration:underline}
 .pv-note{font-size:14px;color:var(--muted)}
-.pv-round{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+.pv-round{all:unset;box-sizing:border-box;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;cursor:pointer;touch-action:manipulation;
   background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);transition:background .2s,transform .2s var(--spring)}
 .pv-round:hover{background:color-mix(in srgb,var(--ink) 15%,transparent)}
 .pv-round:active{transform:scale(.92)}
@@ -121,7 +121,7 @@
 .pv-overview{padding-bottom:clamp(64px,7vw,104px);overflow:hidden}
 .pv-gal{--tile:min(var(--content),calc(100vw - 2 * var(--margin)));--gut:calc((100vw - var(--tile)) / 2)}
 .pv-gal-track{list-style:none;margin:0;padding:0 var(--gut);display:flex;gap:var(--gutter);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 var(--gut);
-  scrollbar-width:none;overscroll-behavior-x:contain}
+  scrollbar-width:none;overscroll-behavior-x:contain;touch-action:manipulation}
 .pv-gal-track::-webkit-scrollbar{display:none}
 .pv-tile{flex:none;width:var(--tile);scroll-snap-align:start}
 .pv-tile-in{position:relative;height:clamp(500px,46vw,640px);border-radius:var(--r);overflow:hidden;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);align-items:center;gap:24px;
@@ -286,7 +286,9 @@
 @media (prefers-reduced-motion:reduce){
   .pv-hero-track{height:auto}
   .pv-hero-sticky{position:relative;top:0;height:auto;min-height:0;padding-top:56px;padding-bottom:56px}
-  .pv-swap > *,.pv-prod.is-home,.pv-seg-thumb,.pv-nav-thumb,.pv-tile-media,.pv-step-b,.pv-nav-eyes{transition:none}
+  .pv-swap > *,.pv-prod.is-home,.pv-seg-thumb,.pv-nav-thumb,.pv-tile-media,.pv-step-b,.pv-nav-eyes,
+  .pv-dots button,.pv-dots button i,.pv-card-media .pv-screen,.pv-face .pv-screen,.pv-glass-pill,
+  .pv-steps-list button,.pv-step-n,.pv-step-t,.pv-round,.pv-pill,.pv-seg button{transition:none}
   .pv-tile-media{--ty:0px;--ts:1;--to:1}
   .pv-gal-track{scroll-behavior:auto}
 }
@@ -318,7 +320,7 @@
   .pv-tile-cap{font-size:20px}
   .pv-arrows{display:none}
   .pv-cards-3,.pv-duo,.pv-era,.pv-weather,.pv-steps,.pv-family-grid,.pv-points,.pv-limit-list,.pv-cta{grid-template-columns:1fr}
-  .pv-cards-3{grid-auto-flow:column;grid-auto-columns:82%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;margin-left:-16px;margin-right:-16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}
+  .pv-cards-3{grid-auto-flow:column;grid-auto-columns:82%;grid-template-columns:none;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;margin-left:-16px;margin-right:-16px;padding:0 16px;scroll-padding:0 16px;scrollbar-width:none}
   .pv-cards-3::-webkit-scrollbar{display:none}
   .pv-cards-3 .pv-card{scroll-snap-align:start}
   .pv-wall{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -414,7 +416,7 @@
 /* 寬卡整張是同一片帶色的底（訊息綠、食譜橘、家庭琥珀，取自各自 App 圖示），字和圖在同一塊上，重點一眼分得出 */
 .pv-card.wide{background:var(--wt,var(--pv-well));box-shadow:none}
 .pv-card.wide .pv-card-media{background:transparent}
-.pv-card.wide > p{color:color-mix(in srgb,var(--ink) 62%,transparent)}
+.pv-card.wide > p{color:color-mix(in srgb,var(--ink) 78%,transparent)}
 .pv-card.wide .pv-card-media .pv-screen{width:min(92%,400px)}
 .pv-c-app-messages-confirm{--wt:linear-gradient(150deg,#e3f6e8,#cdeed7)}
 .pv-c-app-recipe-step{--wt:linear-gradient(150deg,#fff0e3,#ffe0c7)}
@@ -443,3 +445,6 @@
 .pv-seg button{height:44px}
 /* 頁尾連結：可點高度 44 */
 .pv footer .links a{display:inline-block;padding:12px 0}
+@media (forced-colors:active){
+  .pv h1 .glow,.pv-b-langs .pv-big span:nth-child(3),.pv-years li:last-child,.hist .ch-no{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:CanvasText}
+}

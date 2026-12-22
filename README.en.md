@@ -83,19 +83,32 @@ Tested so far on an iPhone SE (1st generation, Lightning) on iOS 15 and an iPhon
 
 ## Privacy and permissions
 
-There is no account and no telemetry. The only thing that goes online on its own is the Weather face, which sends your approximate location to Open-Meteo to look up local weather. Permissions are requested one feature at a time:
+There is no account and no telemetry. These features go online:
+
+| Feature | What is sent | Who receives it |
+|---|---|---|
+| Weather | Your approximate location | Open-Meteo |
+| Lyrics (on by default, can be turned off in Settings) | Song title, artist and length | LRCLIB, then Kugou and QQ Music if nothing is found |
+| ClioTalk | What you said, as text, and the data needed to answer, such as a few calendar events | Anthropic or DeepSeek, whichever you chose. With Apple Intelligence or LM Studio, answers are made on this Mac |
+| ClioTalk web search | The search query | Anthropic or DeepSeek |
+| Safari, web apps and recipes | The same as any browser | The sites you open. Searches use Google |
+| App icons and the Wi-Fi sign-in check | Ordinary requests with no personal data | Apple |
+
+Permissions are requested one feature at a time:
 
 | Permission | When it is asked | If denied |
 |---|---|---|
 | Camera | When Follow Me or Room Light is enabled | The pet works normally |
-| Microphone | The first CarPlay call or Siri request | The CarPlay screen and touch still work |
+| Microphone | The first CarPlay call, Siri request or ClioTalk conversation | The CarPlay screen and touch still work. You cannot talk to ClioTalk |
 | Bluetooth | The first iPhone pairing | USB still works |
 | Local Network | Receiving the CarPlay picture | CarPlay cannot connect |
 | Location (approximate) | The first time the Weather face appears | Weather shows the last known city, or no weather |
-| Calendar | When the calendar face is enabled | Other faces still work |
+| Calendar and Reminders | When the calendar face is enabled, or ClioTalk looks up events or reminders | Other features still work |
+| Contacts | When you set up Messages, or ClioTalk looks for a person | Messages shows only numbers or email addresses |
+| Photos | When you use the Photos widget | Other widgets still work |
 | Automation | When Mac Now Playing is enabled | Other features still work |
 
-Camera frames are processed on this Mac, never saved and never uploaded. If wireless CarPlay needs Wi-Fi credentials, the user enters them once in the menu and they are stored in a local 0600 file. The system Keychain is not read.
+Camera frames are processed on this Mac, never saved and never uploaded. If wireless CarPlay needs Wi-Fi credentials, the user enters them once in the menu and they are stored in a local 0600 file. HomePlay does not read Wi-Fi passwords from the Keychain. ClioTalk API keys are kept in the Keychain on this Mac.
 
 ## Build from source
 

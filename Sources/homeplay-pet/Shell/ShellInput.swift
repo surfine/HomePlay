@@ -238,7 +238,7 @@ extension PetView {
         if id == CarPlayApp.id, !locked { CarPlayApp.shared.pendingFront = true }   // 過場走完把直播叫到前面（shellStep）
         AppSwitcher.note(id)
         if let rect, before == .home || before == .library || before == .switcher {
-            _ = Shell.nav.handle(.openApp(id), faceIndex: faceIndex, faceCount: FaceStyle.lineup.count)
+            _ = Shell.nav.handle(.openApp(id), faceIndex: faceIndex, faceCount: PosterLibraryStore.all.count)
             Shell.openedFrom = before == .switcher ? nil : (id, rect, before)   // 動效包（切換器開的：關掉時縮回主畫面的圖示）
             app.didOpen(now: CACurrentMediaTime())
             Shell.beginMorph(rect: rect, id: id, opening: true, now: CACurrentMediaTime())
@@ -840,7 +840,8 @@ extension PetView {
             if facePageScroll(e, uv: uv) { return true }   // 2.0：觸控板兩指橫滑＝跟手換錶面
             guard !precise, dir != 0 else { return false }
             if Shell.lockFace { return true }                             // 鎖定錶面：不換
-            let last = FaceStyle.lineup.count - 1
+            PosterLibraryStore.expandForFirstPaging()
+            let last = PosterLibraryStore.all.count - 1
             guard dir > 0 && faceIndex >= last || dir < 0 && faceIndex <= 0 else { return false }
             if now - Shell.lastPageAt > 0.25 { Shell.lastPageAt = now; shellNavigate(.page(dir)) }
             return true
@@ -870,7 +871,8 @@ extension PetView {
             switch Shell.nav.screen {
             case .face:
                 if Shell.lockFace { return true }
-                let last = FaceStyle.lineup.count - 1
+                PosterLibraryStore.expandForFirstPaging()
+                let last = PosterLibraryStore.all.count - 1
                 guard dir > 0 && faceIndex >= last || dir < 0 && faceIndex <= 0 else { return false }
                 return shellNavigate(.page(dir))
             case .home: return shellNavigate(.page(dir))

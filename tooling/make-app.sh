@@ -77,14 +77,14 @@ ${EXTRA_PLIST}
   <key>NSHumanReadableCopyright</key><string>© 2026 HomePlay</string>
   <key>NSHighResolutionCapable</key><true/>
   <key>NSAppleEventsUsageDescription</key><string>Reads the current track and progress from Music or Spotify when you enable Mac Now Playing for the desk pet screen.</string>
-  <key>NSContactsUsageDescription</key><string>Shows the names and photos of the people in your Messages conversations on the desk pet screen. Contacts stay on this Mac.</string>
+  <key>NSContactsUsageDescription</key><string>Shows the names and photos of your contacts on the desk pet screen, and lets ClioTalk find the person you want to call or message.</string>
   <key>NSCalendarsFullAccessUsageDescription</key><string>Shows your next event on the Modular face, and lets ClioTalk read your calendar and add events you confirm.</string>
   <key>NSPhotoLibraryUsageDescription</key><string>Shows featured photos from your Photos library in the Photos widget on the desk pet's Home Screen. Photos stay on this Mac.</string>
   <key>NSRemindersFullAccessUsageDescription</key><string>Lets ClioTalk list your reminders and add the ones you confirm.</string>
   <key>NSCameraUsageDescription</key><string>Optionally turns the pet toward you and estimates room lighting. Frames are processed on this Mac and are never saved.</string>
   <key>NSBluetoothAlwaysUsageDescription</key><string>Pairs with your iPhone over Bluetooth to set up wireless CarPlay.</string>
   <key>NSMicrophoneUsageDescription</key><string>Uses the Mac's microphone for Siri and phone calls in CarPlay, and for talking to ClioTalk. Audio is never recorded or saved.</string>
-  <key>NSSpeechRecognitionUsageDescription</key><string>Turns what you say to ClioTalk into text on this Mac. Only the text is sent to the AI provider you chose.</string>
+  <key>NSSpeechRecognitionUsageDescription</key><string>Turns what you say to ClioTalk into text, on this Mac when your language supports it and otherwise through Apple. The AI provider you chose receives only the text.</string>
   <key>NSLocalNetworkUsageDescription</key><string>Receives CarPlay video and audio from your iPhone over the local network.</string>
   <key>NSLocationUsageDescription</key><string>Reads the Wi-Fi network name so your iPhone can join wireless CarPlay on the same network, and uses your approximate location for the Weather face.</string>
   <key>NSLocationWhenInUseUsageDescription</key><string>Reads the Wi-Fi network name so your iPhone can join wireless CarPlay on the same network, and uses your approximate location for the Weather face.</string>

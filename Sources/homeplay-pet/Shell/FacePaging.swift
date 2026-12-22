@@ -183,6 +183,16 @@ extension PetView {
         log("face page → poster \(j) (\(c.galleryFace.rawValue))")
     }
 
+    /// 滾輪一格、←／→、遠端橫滑：換到旁邊那張臉，不改任何一張的內容（頭尾交給 shellNavigate）
+    func stepLibraryFace(_ dir: Int) {
+        guard case .face(let j) = FacePaging.neighbor(dir: dir, index: PosterLibraryStore.index, count: PosterLibraryStore.all.count) else { return }
+        Face.pageDirOverride = dir
+        if PosterLibraryStore.all[j].galleryFace == face.style { face.beginFaceTransition() }   // 同種類的兩張：setFaceStyle 不會過場，自己滑
+        applyLibraryFace(j)
+        Face.pageDirOverride = nil
+        face.forceDirty = true
+    }
+
     /// 放回拖之前的那一張（不另外過場）：整張臉（index＋config＋style），不只放回種類
     private func facePageRestore(_ d: FacePaging.Drag) {
         guard d.dir != 0 else { return }

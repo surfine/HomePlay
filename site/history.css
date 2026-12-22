@@ -69,7 +69,7 @@
 .ex-task{margin-top:8px;font-size:15px;line-height:1.6;color:var(--muted)}
 .ex-stage{position:relative;margin-top:16px;container-type:inline-size;border-radius:18px;overflow:hidden;min-height:120px}
 .ex-stage button{font:inherit}
-.ex-sr{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.ex-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ex-noscript{padding:20px;font-size:15px;line-height:1.7;color:var(--muted)}
 .ex-status{margin-top:12px;min-height:1.6em;font-size:14px;line-height:1.6;color:var(--ink)}
 .ex-how{margin-top:4px;font-size:13px;line-height:1.6;color:var(--muted)}

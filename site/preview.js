@@ -112,12 +112,15 @@
   const glass = $('.pv-glass-demo');
   if (glass && !reduce) {
     const pillEl = $('.pv-glass-pill', glass);
+    let gx = 0, gy = 0, gRaf = 0;
+    const applyGlass = () => { gRaf = 0; pillEl.style.setProperty('--gx', gx + 'px'); pillEl.style.setProperty('--gy', gy + 'px'); };
     glass.addEventListener('pointermove', (e) => {
       const r = glass.getBoundingClientRect();
-      pillEl.style.setProperty('--gx', ((e.clientX - r.left) / r.width - 0.5) * (r.width - 140) + 'px');
-      pillEl.style.setProperty('--gy', ((e.clientY - r.top) / r.height - 0.5) * (r.height - 64) + 'px');
-    });
-    glass.addEventListener('pointerleave', () => { pillEl.style.setProperty('--gx', '0px'); pillEl.style.setProperty('--gy', '0px'); });
+      gx = ((e.clientX - r.left) / r.width - 0.5) * (r.width - 140);
+      gy = ((e.clientY - r.top) / r.height - 0.5) * (r.height - 64);
+      if (!gRaf) gRaf = requestAnimationFrame(applyGlass);
+    }, { passive: true });
+    glass.addEventListener('pointerleave', () => { gx = 0; gy = 0; if (!gRaf) gRaf = requestAnimationFrame(applyGlass); });
   }
 
   // ── 亮點大卡：自動播放（進度條走完換下一張），手動捲、點、按鍵就停；有暫停鍵（WCAG 2.2.2）──
@@ -125,40 +128,47 @@
   if (gal) {
     const track = $('.pv-gal-track', gal), tiles = $$('.pv-tile', gal), dots = $$('.pv-dots button', gal);
     const play = $('[data-play]', gal), prevB = $('[data-step="-1"]', gal), nextB = $('[data-step="1"]', gal);
-    let cur = 0, wantAuto = !reduce, visible = false, programmatic = 0;
+    const status = $('[data-gal-status]', gal);
+    let cur = 0, wantAuto = !reduce, visible = false, programmatic = 0, userMoved = false;
     const setPlayUi = () => {
       play.classList.toggle('paused', !wantAuto);
       play.setAttribute('aria-label', wantAuto ? play.dataset.pauseLabel : play.dataset.playLabel);
     };
     const running = () => wantAuto && visible && !document.hidden;
     const sync = () => { gal.classList.toggle('auto', wantAuto); gal.classList.toggle('held', !running()); };
-    function mark(i) {
+    function mark(i, announce = false) {
+      const changed = i !== cur;
       cur = i;
       tiles.forEach((t, j) => { t.classList.toggle('is-cur', j === i); t.inert = false; });
       dots.forEach((d, j) => { if (j === i) d.setAttribute('aria-current', 'true'); else d.removeAttribute('aria-current'); });
       // 重新開始這一顆的進度動畫
       const bar = dots[i]?.querySelector('i'); if (bar) { bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; }
-      prevB.disabled = i === 0; nextB.disabled = i === tiles.length - 1;
+      const prevDisabled = i === 0, nextDisabled = i === tiles.length - 1;
+      if (prevDisabled && document.activeElement === prevB) nextB.focus();
+      if (nextDisabled && document.activeElement === nextB) prevB.focus();
+      prevB.disabled = prevDisabled; nextB.disabled = nextDisabled;
+      if (announce && changed && status) status.textContent = tiles[i].getAttribute('aria-label') || '';
     }
-    function go(i, smooth = true) {
+    function go(i, smooth = true, fromUser = false) {
+      if (fromUser) userMoved = true;
       i = (i + tiles.length) % tiles.length;
       programmatic = Date.now();
       track.scrollTo({ left: tiles[i].offsetLeft - track.offsetLeft - (tiles[0].offsetLeft - track.offsetLeft), behavior: smooth && !reduce ? 'smooth' : 'auto' });
-      mark(i);
+      mark(i, fromUser || userMoved);
     }
     const stopAuto = () => { if (wantAuto) { wantAuto = false; setPlayUi(); sync(); } };
     dots.forEach((d, i) => {
-      d.addEventListener('click', () => { stopAuto(); go(i); });
+      d.addEventListener('click', () => { stopAuto(); go(i, true, true); });
       d.querySelector('i').addEventListener('animationend', () => { if (running() && d.getAttribute('aria-current')) go(cur + 1); });
     });
-    prevB.addEventListener('click', () => { stopAuto(); go(cur - 1); });
-    nextB.addEventListener('click', () => { stopAuto(); go(cur + 1); });
+    prevB.addEventListener('click', () => { stopAuto(); go(cur - 1, true, true); });
+    nextB.addEventListener('click', () => { stopAuto(); go(cur + 1, true, true); });
     play.addEventListener('click', () => { wantAuto = !wantAuto; setPlayUi(); sync(); if (wantAuto) mark(cur); });
     // 使用者自己滑：停自動播放，跟著目前置中的那張
-    ['pointerdown', 'wheel', 'touchstart'].forEach((ev) => track.addEventListener(ev, () => stopAuto(), { passive: true }));
+    ['pointerdown', 'wheel', 'touchstart'].forEach((ev) => track.addEventListener(ev, () => { userMoved = true; stopAuto(); }, { passive: true }));
     if (hasIO) {
       const tio = new IntersectionObserver((es) => es.forEach((e) => {
-        if (e.isIntersecting && e.intersectionRatio > 0.6 && Date.now() - programmatic > 700) mark(tiles.indexOf(e.target));
+        if (e.isIntersecting && e.intersectionRatio > 0.6 && Date.now() - programmatic > 700) mark(tiles.indexOf(e.target), userMoved);
       }), { root: track, threshold: [0.6] });
       tiles.forEach((t) => tio.observe(t));
     }

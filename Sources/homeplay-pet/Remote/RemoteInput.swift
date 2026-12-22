@@ -127,7 +127,7 @@ extension PetView {
         switch Shell.nav.screen {
         case .face:
             if Shell.lockFace { return }
-            if !shellNavigate(.page(dir)) { setFaceStyle(face.style.next(dir)) }
+            if !shellNavigate(.page(dir)) { stepLibraryFace(dir) }
         case .home, .library: shellNavigate(.page(dir))
         case .app, .switcher: break
         }

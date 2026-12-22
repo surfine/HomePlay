@@ -58,6 +58,13 @@ final class MessagesContacts: @unchecked Sendable {
         return byKey[HandleKey.make(handle)]?.name
     }
 
+    /// 這個號碼／信箱是通訊錄裡的第幾個人（同一人的號碼與信箱回同一個數）；查不到回 nil
+    func personIndex(for handle: String) -> Int? {
+        let key = HandleKey.make(handle)
+        lock.lock(); defer { lock.unlock() }
+        return people.firstIndex { $0.handles.contains { HandleKey.make($0) == key } }
+    }
+
     /// 2.0 imsg：照名字找人（不分大小寫、去空白；開頭符合排前面），最多 limit 個
     func search(_ query: String, limit: Int = 8) -> [Person] {
         let q = ClioMessagesTools.normalized(query)

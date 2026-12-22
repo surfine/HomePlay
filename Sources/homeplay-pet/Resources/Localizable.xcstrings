@@ -16677,28 +16677,6 @@
         }
       }
     },
-    "home.alert.motion" : {
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Motion detected"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "检测到移动"
-          }
-        },
-        "zh-Hant" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "檢測到移動"
-          }
-        }
-      }
-    },
     "home.alert.opened.at" : {
       "localizations" : {
         "en" : {

@@ -19,7 +19,7 @@
   --accent:#5b8ff5; --accent-ink:#0b1730; --panel:#1d2126; --code:#0b0d10;}}
 
 *{box-sizing:border-box} html{scroll-behavior:smooth;scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font);-webkit-font-smoothing:antialiased;
+body{margin:0;background:var(--bg);color:var(--ink);font:1.0625rem/1.6 var(--font);-webkit-font-smoothing:antialiased;
   /* 文案裡的中英邊界是真正的空格（build 時檢查）；別讓瀏覽器再加一層自動間距 */
   text-autospace:no-autospace}
 /* 簡體頁用 PingFang SC，不要落到繁體（TC）字型：兩者的字形不同，
@@ -98,3 +98,9 @@ footer .links{display:flex;gap:8px 20px;flex-wrap:wrap}
 }
 
 .share-fallback{display:none}
+.visually-hidden:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
+@media (forced-colors:active){
+  .btn-ghost,.pv-seg,.pv-card,.pv-panel,.pv-b,.home-new,.src-fold summary,.ex,.lesson{border:1px solid CanvasText}
+  .btn-primary{border:1px solid ButtonText}
+  .pv-seg button[aria-pressed="true"],.pv-dots button[aria-current="true"] i{outline:2px solid Highlight;outline-offset:1px}
+}

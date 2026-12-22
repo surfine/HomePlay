@@ -83,44 +83,69 @@ enum HomeAlerts {
 // MARK: - 真實事件（HomeLink 快照轉移；HomeView 對齊後續 #3）
 
 extension HomeAlerts {
-    /// 特徵碼 → 警報類型。幫手（HomePlay Home）目前送 contact/motion/lockCurrent/doorState；
-    /// smoke/co/co2/leak 等幫手加上映射後這裡自動生效（前向相容）。
+    /// 特徵碼 → 警報類型
     static func kind(forCode code: String) -> HomeAlertKind? {
         switch code {
         case "smoke": return .smoke
         case "co": return .carbonMonoxide
         case "co2": return .carbonDioxide
         case "leak": return .leak
-        case "contact", "motion", "doorState", "lockCurrent": return .security
+        case "contact", "doorState", "lockCurrent": return .security   // 動靜不算（使用者 2026-12-22）：家裡有人走動就會一直跳
         default: return nil
         }
     }
 
-    /// 快照轉移：false→true 的偵測類特徵就觸發一則（房間名取 room，沒有取配件名）。
-    /// 純讀舊新兩份快照，時間用傳入的 now（可測）。
+    /// 這個值算不算「有狀況」；nil＝還不知道（沒讀到值、鎖的狀態不明）。
+    /// doorState 0 開／1 關／2 正在開／3 正在關／4 停在半途；lockCurrent 0 未鎖／1 已鎖／2 卡住／3 不明。
+    static func triggered(_ code: String, _ v: HomeValue?) -> Bool? {
+        switch code {
+        case "doorState": return v?.number.map { $0 != 1 }
+        case "lockCurrent": return v?.number.flatMap { $0 == 3 ? nil : $0 != 1 }
+        default: return v?.isOn
+        }
+    }
+
+    /// 整份快照：跟上一份比，由沒事變成有狀況的就觸發。純讀新舊兩份，時間用傳入的 now（可測）。
     @discardableResult
     static func note(old: HomeSnapshot?, new: HomeSnapshot, now: Double) -> Bool {
         var fired = false
         for acc in new.accessories {
+            let before = old?.accessories.first { $0.id == acc.id }
             for ch in acc.characteristics {
-                guard let k = kind(forCode: ch.type), ch.value?.bool == true else { continue }
-                let was = old?.accessories.first { $0.id == acc.id }?
-                    .characteristics.first { $0.id == ch.id }?.value?.bool ?? false
-                guard !was else { continue }
-                let room = new.rooms.first { $0.id == acc.room }?.name ?? acc.name   // acc.room 是房間 id（UUID），不是名字
-                let detail: String?
-                switch ch.type {
-                case "contact", "doorState":   // 官方安防文案：「%@ opened at 時間」
-                    let f = DateFormatter(); f.dateFormat = "HH:mm"
-                    detail = String(format: L("home.alert.opened.at", "%1$@ opened at %2$@"), acc.name, f.string(from: Date(timeIntervalSinceReferenceDate: ClockKit.wall)))
-                case "motion": detail = L("home.alert.motion", "检测到移动")
-                default: detail = nil
-                }
-                fire(k, room: room, detail: detail, now: now)
-                fired = true
+                let was = before?.characteristics.first { $0.id == ch.id }?.value
+                if note(ch.type, was: was, value: ch.value, accessory: acc, rooms: new.rooms, now: now) { fired = true }
             }
         }
         return fired
+    }
+
+    /// 即時變化（changed 事件）：snapshot 是套用這筆變化之前的
+    @discardableResult
+    static func note(_ change: HomeChange, in snapshot: HomeSnapshot, now: Double) -> Bool {
+        guard let acc = snapshot.accessories.first(where: { $0.id == change.accessory }),
+              let ch = acc.characteristics.first(where: { $0.id == change.characteristic }) else { return false }
+        return note(ch.type, was: ch.value, value: change.value, accessory: acc, rooms: snapshot.rooms, now: now)
+    }
+
+    private static func note(_ code: String, was: HomeValue?, value: HomeValue?, accessory acc: HomeAccessory, rooms: [HomeRoom], now: Double) -> Bool {
+        guard let k = kind(forCode: code), triggered(code, value) == true else { return false }
+        switch triggered(code, was) {
+        case true?: return false
+        case false?: break
+        case nil: if k == .security { return false }   // 剛啟動：門本來就開著不是「剛打開」；煙霧、漏水這類仍要講
+        }
+        let room = rooms.first { $0.id == acc.room }?.name ?? acc.name   // acc.room 是房間 id（UUID），不是名字
+        let detail: String?
+        switch code {
+        case "contact", "doorState":   // 官方安防文案：「%@ opened at 時間」
+            let f = DateFormatter(); f.dateFormat = "HH:mm"
+            detail = String(format: L("home.alert.opened.at", "%1$@ opened at %2$@"), acc.name, f.string(from: Date(timeIntervalSinceReferenceDate: ClockKit.wall)))
+        case "lockCurrent":
+            detail = acc.name + " · " + (value?.number == 2 ? L("home.lock.jammed", "卡住了") : L("home.lock.unlocked", "已开锁"))
+        default: detail = nil
+        }
+        fire(k, room: room, detail: detail, now: now)
+        return true
     }
 }
 
@@ -184,6 +209,23 @@ enum HomeAlertsSelfTest {
         check(HomeAlerts.active.isEmpty, "警報：持續開著不重複觸發")   // l10n-ignore
         HomeAlerts.note(old: mk("s", "smoke", "Kitchen", false), new: mk("s", "smoke", "Kitchen", true), now: 2002)
         check(HomeAlerts.active.first?.kind == .smoke && HomeAlerts.active.first?.room == "Kitchen", "警報：煙霧碼直接生效（前向相容）")   // l10n-ignore
+        HomeAlerts.active = []
+
+        // 即時變化（changed 事件）走同一套規則；門與鎖的值是數字
+        func live(_ code: String, _ a: Double?, _ b: Double) -> HomeAlerts.Alert? {
+            var s = mk("door", code, "Living", false)
+            s.accessories[0].characteristics[0].value = a.map { HomeValue(number: $0) }
+            HomeAlerts.active = []
+            let fired = HomeAlerts.note(HomeChange(accessory: "door", characteristic: "c1", type: code, value: HomeValue(number: b)), in: s, now: 2003)
+            defer { HomeAlerts.active = [] }
+            return fired ? HomeAlerts.active.first : nil
+        }
+        check(live("leak", 0, 1)?.kind == .leak && live("contact", 0, 1)?.kind == .security && live("leak", 1, 1) == nil && live("motion", 0, 1) == nil, "警報：即時變化會觸發，沒變不觸發；動靜不跳")   // l10n-ignore
+        check(live("doorState", 1, 2) != nil && live("doorState", 1, 0) != nil && live("doorState", 2, 0) == nil && live("doorState", 0, 1) == nil, "警報：車庫門 關→開才觸發，正在開→開不重複")   // l10n-ignore
+        check(live("lockCurrent", 1, 0)?.detail?.contains("Front Door") == true && live("lockCurrent", 1, 2) != nil
+              && live("lockCurrent", 0, 1) == nil && live("lockCurrent", 1, 3) == nil && live("lockCurrent", 3, 0) == nil, "警報：門鎖 上鎖→開鎖／卡住觸發，狀態不明不觸發")   // l10n-ignore
+        // 剛啟動沒有舊值：門本來就開著不算剛打開，漏水照樣講
+        check(!HomeAlerts.note(old: .empty, new: opened, now: 2004) && HomeAlerts.note(old: .empty, new: mk("s", "leak", "Kitchen", true), now: 2004), "警報：第一份快照不把開著的門當新事件")   // l10n-ignore
         HomeAlerts.active = []
 
         // 警報卡（L2，Shell/HomeAlertCard.swift）：豁免、命中、家庭 App 讓位、版本觸發重畫

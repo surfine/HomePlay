@@ -594,6 +594,13 @@ enum HomeAppSelfTest {
         // 協定：快照回應的 base64 解碼；請求的位元組
         let jpeg = Data([0xFF, 0xD8, 0xFF, 0xE0, 1, 2, 3])
         let line = Data(#"{"ok":true,"image":"\#(jpeg.base64EncodedString())"}"#.utf8)
+        var replies = HomeReplies(), got: [String] = []
+        let r1 = replies.add { _, _, _ in got.append("a") }, r2 = replies.add { _, _, _ in got.append("b") }
+        _ = replies.add { _, _, _ in got.append("c") }; _ = replies.add { _, _, _ in got.append("d") }
+        replies.take(r2)?(true, nil, nil); replies.take(r1)?(true, nil, nil)
+        check(got == ["b", "a"] && replies.take(r1) == nil, "協定：回應亂序也照編號對到自己的請求")
+        replies.take(nil)?(true, nil, nil)
+        check(got.last == "c" && replies.drain().count == 1 && replies.take(nil) == nil, "協定：舊幫手沒有編號就照先後；斷線全部收掉")
         check(HomeLink.decodeImage(line: line) == jpeg, "協定：cameraSnapshot 回應解出 JPEG")
         check(HomeLink.decodeImage(line: Data(#"{"ok":false,"error":"x"}"#.utf8)) == nil && HomeLink.decodeImage(line: Data(#"{"ok":true}"#.utf8)) == nil, "協定：失敗或沒圖回 nil")
         let acc = try? JSONDecoder().decode(HomeAccessory.self, from: Data(#"{"id":"1","name":"n","category":"c","reachable":true,"characteristics":[],"camera":true}"#.utf8))

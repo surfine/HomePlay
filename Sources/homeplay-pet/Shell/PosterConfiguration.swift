@@ -544,6 +544,14 @@ enum PosterLibraryStore {
         PosterStore.save(lib.current)   // 舊鍵同步：退版仍讀得到
     }
 
+    /// 全新使用者只有一張：第一次用滾輪或方向鍵換錶面時，才把陣容各建一張（跟升級同一套、只做一次；自己刪到剩一張的不補）
+    static func expandForFirstPaging(_ d: UserDefaults = .standard) {
+        guard lib.items.count == 1, !d.bool(forKey: migration12Key), !Face.snapshotFreeze else { return }
+        lib = lib.expandedToLineup()
+        d.set(true, forKey: migration12Key)
+        persist()
+    }
+
     static func updateCurrent(_ c: PosterConfiguration) { lib.updateCurrent(c); persist() }
     /// 改某一張，不換目前套用的 index。改到目前那張時，呼叫端再把 PosterConfiguration.current 對上。
     static func replace(_ i: Int, with c: PosterConfiguration, persistChanges: Bool = true) {

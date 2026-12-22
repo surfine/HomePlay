@@ -70,6 +70,8 @@ package final class WSServer {
     private var conns: [NWConnection] = []
     /// 每条连接还有多少帧没被底层收掉。只在 queue 上读写。
     private var inflight: [ObjectIdentifier: Int] = [:]
+    /// 每条就绪连接的保活 ping 计时器（drop 时取消）。只在 queue 上读写。
+    private var pingers: [ObjectIdentifier: DispatchSourceTimer] = [:]
     /// 一条连接压在路上的帧数上限。接收端卡死时 NWConnection 会无限长发送缓冲，
     /// 到这里就认定这条路已经没救：断掉，让桌宠重连重新拿关键帧。
     private let maxInflight = 60
@@ -131,6 +133,7 @@ package final class WSServer {
                     self.countLock.unlock()
                     self.onConnect?(conn)
                     self.receive(conn)
+                    self.startPinger(conn)
                 case .failed, .cancelled:
                     self.drop(conn)
                 default:
@@ -160,8 +163,27 @@ package final class WSServer {
         var d = 0.0; return (0..<n).map { _ in d = nextRebuildDelay(d); return d }
     }
 
+    /// 每 5 秒对就绪连接发一个 WS ping：对端没有正常关闭就消失时（FIN 后有时不报错、只静默），
+    /// 会在发送上暴露并被摘掉，不然 hasClients 一直算它「还有人看」。
+    private func startPinger(_ conn: NWConnection) {
+        let id = ObjectIdentifier(conn)
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        timer.schedule(deadline: .now() + 5, repeating: 5)
+        timer.setEventHandler { [weak self, weak conn] in
+            guard let self, let conn else { return }
+            let md = NWProtocolWebSocket.Metadata(opcode: .ping)
+            let ctx = NWConnection.ContentContext(identifier: "ping", metadata: [md])
+            conn.send(content: nil, contentContext: ctx, isComplete: true, completion: .contentProcessed { [weak self] error in
+                if error != nil { self?.drop(conn); conn.cancel() }
+            })
+        }
+        timer.resume()
+        pingers[id] = timer
+    }
+
     private func drop(_ conn: NWConnection) {
         conns.removeAll { $0 === conn }
+        pingers.removeValue(forKey: ObjectIdentifier(conn))?.cancel()
         inflight[ObjectIdentifier(conn)] = nil
         countLock.lock()
         readyIDs.remove(ObjectIdentifier(conn))
@@ -176,7 +198,13 @@ package final class WSServer {
                md.opcode == .text, let s = String(data: data, encoding: .utf8) {
                 self.onText?(s)
             }
-            if error == nil, conn.state == .ready { self.receive(conn) }
+            // 对端走了：带 error，或干净关闭（FIN）只给一次无数据的完成。摘掉连接，hasClients 才不会一直算着它。
+            if error != nil || (data == nil && ctx == nil) {
+                self.drop(conn)
+                conn.cancel()
+                return
+            }
+            if conn.state == .ready { self.receive(conn) }
         }
     }
 

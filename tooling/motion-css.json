@@ -1,0 +1,9 @@
+{
+  "roots": [
+    "site"
+  ],
+  "exclude": [
+    "site/dist/"
+  ],
+  "baseline": 27
+}

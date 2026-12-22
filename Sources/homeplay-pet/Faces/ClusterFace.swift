@@ -195,7 +195,7 @@ struct ClusterReadout {
         return Reserve(title: L("cluster.battery", "电量"), percent: nil, severity: nil, note: "", shortNote: "", isBattery: true)
     }
 
-    static func gb(_ v: UInt64) -> String { String(format: "%.1f GB", Double(v) / 1e9) }
+    static func gb(_ v: UInt64) -> String { MetricFormat.gigabytes(v) }
     static func size(_ bytes: Double) -> String {
         bytes >= 1e12 ? String(format: "%.1f TB", bytes / 1e12) : String(format: "%.0f GB", bytes / 1e9)
     }
@@ -261,7 +261,7 @@ struct ClusterReadout {
             case .memory:
                 guard let m = memory else { continue }
                 let text = tt.severity == .critical ? L("cluster.card.memCrit", "内存压力：危急") : L("cluster.card.memWarn", "内存压力：警示")
-                let sub = String(format: L("cluster.card.memUsed", "已用 %.1f／%.0f GB · 置换 %.1f GB"), Double(m.usedBytes) / 1e9, Double(m.totalBytes) / 1e9, Double(m.swapUsedBytes) / 1e9)
+                let sub = String(format: L("cluster.card.memUsed", "已用 %.1f／%.0f GB · 置换 %.1f GB"), MetricFormat.memoryGB(m.usedBytes), MetricFormat.memoryGB(m.totalBytes), MetricFormat.memoryGB(m.swapUsedBytes))
                 return Warning(text: text, sub: sub, severity: tt.severity, symbol: "memorychip")
             case .thermal:
                 guard let line = thermalLine else { continue }
@@ -341,8 +341,8 @@ enum ClusterDemo {
         s.battery = BatteryReading(percent: 100, charging: false, onAC: true)
         s.socTempC = 61.9; s.thermalPressure = .nominal
         s.power = PowerReading(systemW: 16.9, batteryW: 0)
-        s.memory = MemoryReading(totalBytes: 24_000_000_000, usedBytes: 18_500_000_000, wiredBytes: 3_000_000_000, compressedBytes: 5_500_000_000,
-                                 swapUsedBytes: 4_700_000_000, swapTotalBytes: 5_000_000_000, pressureLevel: 1)
+        s.memory = MemoryReading(totalBytes: 25_769_803_776, usedBytes: 19_864_223_744, wiredBytes: 3_221_225_472, compressedBytes: 5_905_580_032,
+                                 swapUsedBytes: 5_046_586_573, swapTotalBytes: 5_368_709_120, pressureLevel: 1)
         s.volumes = [hd, ext]
         s.topProcesses = [ProcessUsage(name: "Claude Helper (Renderer)", pid: 1, cpuPercent: 17.6),
                           ProcessUsage(name: "claude", pid: 2, cpuPercent: 16.0),
@@ -367,8 +367,8 @@ enum ClusterDemo {
         var ctx = ClusterContext()
         let ext = VolumeReading(name: "MU-PE2T0K", totalBytes: 2_000_000_000_000, usedPercent: 95.4, isInternal: false)
         let hd = VolumeReading(name: "Mac HD", totalBytes: 500_000_000_000, usedPercent: 85, isInternal: true)
-        let mem = MemoryReading(totalBytes: 24_000_000_000, usedBytes: 18_500_000_000, wiredBytes: 3_000_000_000, compressedBytes: 5_500_000_000,
-                                swapUsedBytes: 4_700_000_000, swapTotalBytes: 5_000_000_000, pressureLevel: 1)
+        let mem = MemoryReading(totalBytes: 25_769_803_776, usedBytes: 19_864_223_744, wiredBytes: 3_221_225_472, compressedBytes: 5_905_580_032,
+                                swapUsedBytes: 5_046_586_573, swapTotalBytes: 5_368_709_120, pressureLevel: 1)
         func clusters(s mhz: Double, sMax: Double, e: Double, eMax: Double) -> [CPUCluster] {
             [CPUCluster(name: "Efficiency", short: "E", cores: 6, usagePercent: nil, activePercent: nil, mhz: e, maxMHz: eMax),
              CPUCluster(name: "Super", short: "S", cores: 4, usagePercent: nil, activePercent: nil, mhz: mhz, maxMHz: sMax)]
@@ -805,7 +805,7 @@ extension Face {
         var mparts = dash
         if let m = ro.memory, m.totalBytes > 0 {
             mb.fills = [(0, CGFloat(min(Double(m.usedBytes) / Double(m.totalBytes), 1)), t.accent, true, true)]
-            mparts = [(String(format: "%.1f", Double(m.usedBytes) / 1e9), vb, t.label), (String(format: " / %.0f GB", Double(m.totalBytes) / 1e9), vr, t.secondary)]
+            mparts = [(String(format: "%.1f", MetricFormat.memoryGB(m.usedBytes)), vb, t.label), (String(format: " / %.0f GB", MetricFormat.memoryGB(m.totalBytes)), vr, t.secondary)]
         }
         row(776, L("cluster.memory", "内存"), mb, mparts)
         if let m = ro.memory {
@@ -815,8 +815,8 @@ extension Face {
             let sf = p.font(20, 400)
             let word = sev == .critical ? L("cluster.mem.pressureCrit", "压力告急") : sev == .warn ? L("cluster.mem.pressureWarn", "压力偏高") : L("cluster.mem.pressureOk", "压力正常")
             let ww = p.text(word, sf, x: 216 + 92 + 10, base: p.base(mid: 840, sf), color: t.secondary)
-            let swap = String(format: L("cluster.mem.swap", "置换 %@ / %@ GB · 压缩 %@ GB"), String(format: "%.1f", Double(m.swapUsedBytes) / 1e9),
-                              String(format: "%.1f", Double(m.swapTotalBytes) / 1e9), String(format: "%.1f", Double(m.compressedBytes) / 1e9))
+            let swap = String(format: L("cluster.mem.swap", "置换 %@ / %@ GB · 压缩 %@ GB"), String(format: "%.1f", MetricFormat.memoryGB(m.swapUsedBytes)),
+                              String(format: "%.1f", MetricFormat.memoryGB(m.swapTotalBytes)), String(format: "%.1f", MetricFormat.memoryGB(m.compressedBytes)))
             p.text(swap, sf, x: 216 + 92 + 10 + ww + 10 + 14, base: p.base(mid: 840, sf), color: t.secondary)
         }
 

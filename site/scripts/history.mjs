@@ -13,6 +13,7 @@ const S = {
   folkPuzzle: ['Folklore.org · Andy Hertzfeld', 'Puzzle', 'https://www.folklore.org/Puzzle.html'],
   infiniteMac: ['Infinite Mac · Mihai Parparita', 'System 1.0 on Infinite Mac', 'https://infinitemac.org/1984/System%201.0'],
   imDevices: ['Apple developer archive', 'Inside Macintosh: Devices · Desk Accessories', 'https://developer.apple.com/library/archive/documentation/mac/Devices/Devices-16.html'],
+  ie5desk: ['Microsoft Site Builder Workshop', 'The Active Desktop in the Internet Explorer 5 Developer Preview · disc mirror', 'https://discmaster.textfiles.com/file/31652/Dynamicke-HTML-v-akci-covermount.bin/WORKSHOP/DELIVERY/DESKTOP/ACTDESKIE5/ACTDESKIE5.HTM?html=true'],
   ie4: ['Microsoft press release', 'Microsoft Internet Explorer 4.0 Now Available · 1997-10-01', 'https://news.microsoft.com/source/1997/10/01/microsoft-internet-explorer-4-0-now-available-delivers-the-web-the-way-you-want-it-to-users-worldwide'],
   office97: ['Microsoft press release', 'Microsoft Office 97 Released to Manufacturing · 1996-11-19', 'https://news.microsoft.com/source/1996/11/19/microsoft-office-97-released-to-manufacturing/'],
   lumiere: ['Microsoft Research · UAI 1998', 'The Lumière Project: Bayesian User Modeling for Inferring the Goals and Needs of Software Users', 'https://www.microsoft.com/en-us/research/publication/lumiere-project-bayesian-user-modeling-inferring-goals-needs-software-users/'],
@@ -122,13 +123,14 @@ const DATA = {
     "era": "1997 → 2009 · 網頁與助手",
     "title": "「看起來你在寫信。」",
     "body": [
-     "1997 年 10 月 1 日，Internet Explorer 4.0 把網頁放上了 Windows 桌面。「Active Desktop」讓桌面直接顯示網頁內容。「Active Channel」把 500 多個網站做成自動推送的頻道。想法是讓桌面變成一扇一直開著的資訊窗。可當時上網靠撥接。一直更新的桌布佔著電話線和記憶體，還在你眼角一直動。後來的 Windows 把這塊地方給了別的設計。",
+     "1997 年 10 月 1 日，Internet Explorer 4.0 把網頁放上了 Windows 桌面。「Active Desktop」讓桌面直接顯示網頁內容。「Active Channel」讓網站把內容做成自動推送的頻道，上市時有 500 多個網站加入。想法是讓桌面變成一扇一直開著的資訊窗。可當時多數人上網靠撥接，一直更新的桌布佔著電話線和記憶體，還在你眼角一直動。Microsoft 自己後來給的理由是另一個：頻道同時出現在三個地方，讓使用者困惑。Internet Explorer 5 預設不再把頻道列裝到桌面上。後來的 Windows 把這塊地方給了別的設計。",
      "1996 年 11 月 19 日，Office 97 完成開發交給工廠，隔年初上市。裡面有一位「Office 小幫手」，待在視窗角落提供建議和說明，最出名的造型是迴紋針 Clippy。它背後是認真的研究。Microsoft Research 的 Lumière 計畫，用貝氏網路推測你在做什麼、卡在哪裡。貝氏網路是一種用機率做推測的數學模型。1998 年的論文寫明，小幫手的部分元件以此為基礎。",
      "可是，猜得到你要做什麼，不代表該在那時開口。大家記得最清楚的，就是那句「看起來你在寫信」。你沒有問，它就在你打字時跳出來，擋住正在寫的字。Office XP（2001）把它預設關閉。Microsoft 還為此辦了一波網路宣傳，產品經理說 Office XP 好用到不再需要 Clippy。2007 年版把它淘汰。",
      "Microsoft 還把會動的角色做成了現成的開發元件。1997 年 9 月 8 日，Microsoft Agent 免費開放下載。1998 年 10 月 12 日的 2.0 版加入鸚鵡 Peedy，和精靈 Genie、魔法師 Merlin、機器人 Robby 一起，成為最常見的四個角色。任何程式只要幾行指令，就能叫角色走位、做動作、開口說話，還能接上文字轉語音和語音辨識。於是這些角色到處都是，也常常出現在不對的時候。Windows 7 起，Microsoft 把它淘汰了。"
     ],
     "links": [
      "ie4",
+     "ie5desk",
      "office97",
      "lumiere",
      "officexp",
@@ -147,11 +149,11 @@ const DATA = {
     "title": "小工具有了名字，也有了自己的一層。",
     "body": [
      "這件事不是哪一家公司的專利。微軟內部在 2000 年就有了這條側邊欄，許多員工的桌面上都看得到它。2001 年 9 月，研究員把它的道理寫成論文：資訊可以待在螢幕邊緣，用眼角餘光看，不必打斷手上的事。他們把這叫「周邊察覺」，介面叫 Sideshow，數百名員工試用了七個月。微軟後來自己說：Windows 側邊欄的根，就是這條研究線。",
-     "民間更早就動手了。1999 年的 DesktopX、2001 年的 Rainmeter，都讓人自己往桌上放時鐘、天氣和系統狀態。到 2005 年前後，Apple、Google 和微軟都交出了自己的版本。",
+     "民間更早就動手了。DesktopX 在 1999 年起步，2000 年由 Stardock 推出；2001 年有了 Rainmeter。兩者都讓人自己往桌上放時鐘、天氣和系統狀態。2005 年，Apple 推出 Dashboard，Google 推出 Google Desktop 的側邊欄；微軟的要等到 2007 年。",
      "2003 年，Arlo Rose 和 Perry Clarke 在 Mac OS X 上推出 Konfabulator，讓人做自己浮在桌面上的小程式。2005 年 7 月，Yahoo! 買下它，把 20 美元的軟體改成免費，後來改名 Yahoo! Widgets。2004 年 6 月 28 日，Apple 在 WWDC 上預覽了 Tiger，裡面的 Dashboard 也做這類小程式，還給它們起了統一的名字：widgets。Tiger 在 2005 年 4 月 29 日上市，Dashboard 內附 14 個，用 HTML 和 JavaScript 這樣的網頁技術寫成。按一個鍵，全部浮上來。再按一次，收回去。",
      "Rose 說 Apple 抄了他的點子。John Gruber 寫文章反駁，把這類東西的源頭追回到 1984 年的桌面附件。兩種說法到今天都還在。沒有爭議的是結果：Dashboard 讓小工具有了一層自己的空間，叫得出來，也收得回去。",
      "Windows 這邊，故事從側邊欄開始。最早的公開記錄在 2002 年 11 月：記者 Paul Thurrott 試用了 Longhorn 的早期開發版，把側邊欄稱為「Longhorn 討論度最高的功能」。上面放著一格格叫 Tiles 的元件：時鐘、搜尋列、照片輪播，連快速啟動列都搬了進去。微軟自己在 2003 年的 PDC 開發者大會上公開了側邊欄；2004 年 Longhorn 重置後，一小組人把它繼續養大。到了 Vista，側邊欄正式上市：微軟的文件說，它是桌面上一條像工作列的長板，專門放小工具（gadgets）。Vista 在 2007 年 1 月 30 日上市，Windows 7 從 2009 年 10 月 22 日起，讓小工具直接放在桌面上。",
-     "Microsoft 同期還做了 SideShow：小工具在電腦上跑，畫面送到另一塊小螢幕上，比如筆電的外蓋。原型螢幕是 220 × 176，開著只耗約 4 毫瓦，而整台電腦約 75 瓦。電腦睡著時，它還能顯示上次同步的內容。",
+     "Microsoft 同期還做了 Windows SideShow。它的做法是：小工具在電腦上跑，畫面送到另一塊小螢幕上，比如筆電的外蓋。原型螢幕是 220 × 176，開著只耗約 4 毫瓦，而整台電腦約 75 瓦。電腦睡著時，它還能顯示上次同步的內容。",
      "但 SideShow 沒有普及。2007 年 5 月，Computerworld 報導，買得到的 SideShow 筆電只有華碩一款。WeatherBug 的 SideShow 版下載不到一萬次，桌面版超過六十萬次。小螢幕上看到的只是快照。想看新的內容，就得喚醒電腦。評測也抱怨，它為了更新，常把整台電腦從待機裡吵醒。",
      "這股熱鬧在十年末散場：DesktopX 的最後一版停在 2008 年，Google 在 2011 年收掉 Google Desktop，Yahoo! 在 2012 年關上小工具藝廊。",
     ],
@@ -401,6 +403,10 @@ const DATA = {
    [
     "ie4",
     "Active Desktop 與頻道。"
+   ],
+   [
+    "ie5desk",
+    "Microsoft 自己說頻道列為什麼退場。"
    ],
    [
     "office97",
@@ -656,13 +662,14 @@ const DATA = {
     "era": "1997 → 2009 · 网页与助手",
     "title": "「看起来你在写信。」",
     "body": [
-     "1997 年 10 月 1 日，Internet Explorer 4.0 把网页放上了 Windows 桌面。「Active Desktop」让桌面直接显示网页内容。「Active Channel」把 500 多个网站做成自动推送的频道。想法是让桌面变成一扇一直开着的信息窗。可当时上网靠拨号。一直更新的壁纸占着电话线和内存，还在你眼角一直动。后来的 Windows 把这块地方给了别的设计。",
+     "1997 年 10 月 1 日，Internet Explorer 4.0 把网页放上了 Windows 桌面。「Active Desktop」让桌面直接显示网页内容。「Active Channel」让网站把内容做成自动推送的频道，上市时有 500 多个网站加入。想法是让桌面变成一扇一直开着的信息窗。可当时多数人上网靠拨号，一直更新的壁纸占着电话线和内存，还在你眼角一直动。Microsoft 自己后来给的理由是另一个：频道同时出现在三个地方，让用户困惑。Internet Explorer 5 默认不再把频道栏装到桌面上。后来的 Windows 把这块地方给了别的设计。",
      "1996 年 11 月 19 日，Office 97 完成开发交给工厂，隔年初上市。里面有一位「Office 助手」，待在窗口角落提供建议和说明，最出名的造型是回形针 Clippy。它背后是认真的研究。Microsoft Research 的 Lumière 计划，用贝叶斯网络推测你在做什么、卡在哪里。贝叶斯网络是一种用概率做推测的数学模型。1998 年的论文写明，助手的部分组件以此为基础。",
      "可是，猜得到你要做什么，不代表该在那时开口。大家记得最清楚的，就是那句「看起来你在写信」。你没有问，它就在你打字时跳出来，挡住正在写的字。Office XP（2001）把它默认关闭。Microsoft 还为此办了一波网络宣传，产品经理说 Office XP 好用到不再需要 Clippy。2007 年版把它淘汰。",
      "Microsoft 还把会动的角色做成了现成的开发组件。1997 年 9 月 8 日，Microsoft Agent 免费开放下载。1998 年 10 月 12 日的 2.0 版加入鹦鹉 Peedy，和精灵 Genie、魔法师 Merlin、机器人 Robby 一起，成为最常见的四个角色。任何程序只要几行指令，就能叫角色走位、做动作、开口说话，还能接上文字转语音和语音识别。于是这些角色到处都是，也常常出现在不对的时候。Windows 7 起，Microsoft 把它淘汰了。"
     ],
     "links": [
      "ie4",
+     "ie5desk",
      "office97",
      "lumiere",
      "officexp",
@@ -681,11 +688,11 @@ const DATA = {
     "title": "小组件有了名字，也有了自己的一层。",
     "body": [
      "这件事不是哪一家公司的专利。微软内部在 2000 年就有了这条侧边栏，许多员工的桌面上都看得到它。2001 年 9 月，研究员把它的道理写成论文：信息可以待在屏幕边缘，用眼角余光看，不必打断手上的事。他们把这叫「周边察觉」，界面叫 Sideshow，数百名员工试用了七个月。微软后来自己说：Windows 侧边栏的根，就是这条研究线。",
-     "民间更早就动手了。1999 年的 DesktopX、2001 年的 Rainmeter，都让人自己往桌上放时钟、天气和系统状态。到 2005 年前后，Apple、Google 和微软都交出了自己的版本。",
+     "民间更早就动手了。DesktopX 在 1999 年起步，2000 年由 Stardock 推出；2001 年有了 Rainmeter。两者都让人自己往桌上放时钟、天气和系统状态。2005 年，Apple 推出 Dashboard，Google 推出 Google Desktop 的侧边栏；微软的要等到 2007 年。",
      "2003 年，Arlo Rose 和 Perry Clarke 在 Mac OS X 上推出 Konfabulator，让人做自己浮在桌面上的小程序。2005 年 7 月，Yahoo! 买下它，把 20 美元的软件改成免费，后来改名 Yahoo! Widgets。2004 年 6 月 28 日，Apple 在 WWDC 上预览了 Tiger，里面的 Dashboard 也做这类小程序，还给它们起了统一的名字：widgets。Tiger 在 2005 年 4 月 29 日上市，Dashboard 内置 14 个，用 HTML 和 JavaScript 这样的网页技术写成。按一个键，全部浮上来。再按一次，收回去。",
      "Rose 说 Apple 抄了他的点子。John Gruber 写文章反驳，把这类东西的源头追回到 1984 年的桌面附件。两种说法到今天都还在。没有争议的是结果：Dashboard 让小组件有了一层自己的空间，叫得出来，也收得回去。",
      "Windows 这边，故事从侧边栏开始。最早的公开记录在 2002 年 11 月：记者 Paul Thurrott 试用了 Longhorn 的早期开发版，把侧边栏称为「Longhorn 讨论度最高的功能」。上面放着一格一格叫 Tiles 的组件：时钟、搜索栏、照片轮播，连快速启动栏都搬了进去。微软自己在 2003 年的 PDC 开发者大会上公开了侧边栏；2004 年 Longhorn 重置后，一小群人把它继续养大。到了 Vista，侧边栏正式上市：微软的文件说，它是桌面上一条像任务栏的长板，专门放小工具（gadgets）。Vista 在 2007 年 1 月 30 日上市，Windows 7 从 2009 年 10 月 22 日起，让小工具直接放在桌面上。",
-     "Microsoft 同期还做了 SideShow：小工具在电脑上跑，画面送到另一块小屏幕上，比如笔记本的外盖。原型屏幕是 220 × 176，开着只耗约 4 毫瓦，而整台电脑约 75 瓦。电脑睡着时，它还能显示上次同步的内容。",
+     "Microsoft 同期还做了 Windows SideShow。它的做法是：小工具在电脑上跑，画面送到另一块小屏幕上，比如笔记本的外盖。原型屏幕是 220 × 176，开着只耗约 4 毫瓦，而整台电脑约 75 瓦。电脑睡着时，它还能显示上次同步的内容。",
      "但 SideShow 没有普及。2007 年 5 月，Computerworld 报道，买得到的 SideShow 笔记本只有华硕一款。WeatherBug 的 SideShow 版下载不到一万次，桌面版超过六十万次。小屏幕上看到的只是快照。想看新的内容，就得唤醒电脑。评测也抱怨，它为了更新，常把整台电脑从待机里吵醒。",
      "这股热闹在十年末散场：DesktopX 的最后一版停在 2008 年，Google 在 2011 年收掉 Google Desktop，Yahoo! 在 2012 年关上小工具画廊。",
     ],
@@ -934,6 +941,10 @@ const DATA = {
    [
     "ie4",
     "Active Desktop 与频道。"
+   ],
+   [
+    "ie5desk",
+    "Microsoft 自己说频道栏为什么退场。"
    ],
    [
     "office97",
@@ -1189,12 +1200,13 @@ const DATA = {
     "era": "1997 → 2009 · Web and assistants",
     "title": "“It looks like you're writing a letter.”",
     "body": [
-     "On 1 October 1997 Microsoft released Internet Explorer 4.0 worldwide, and with it changed the Windows desktop. Active Desktop showed live web content; Microsoft's own examples were stock tickers and weather maps. Active Channel turned websites into channels that pushed new content to you, with more than 500 sites at launch. The idea was a desktop that became a window onto information, one that never closes. But most people were on dial-up: wallpaper that keeps updating takes a phone line and memory, and it keeps moving at the edge of your eye. Later versions of Windows gave that space to other designs.",
+     "On 1 October 1997 Microsoft released Internet Explorer 4.0 worldwide, and with it changed the Windows desktop. Active Desktop showed live web content; Microsoft's own examples were stock tickers and weather maps. Active Channel turned websites into channels that pushed new content to you, with more than 500 sites taking part at launch. The idea was a desktop that became a window onto information, one that never closes. But most people were on dial-up: wallpaper that keeps updating takes a phone line and memory, and it keeps moving at the edge of your eye. Microsoft's own later explanation was a different one: channels appeared in three places at once, which it called confusing to customers. Internet Explorer 5 stopped putting the Channel bar on the desktop by default. Later versions of Windows gave that space to other designs.",
      "On 19 November 1996 Office 97 was released to manufacturing, and it reached stores early the next year with the Office Assistant, which offered advice, interactive Help and tips from a corner of the window. Its best-known form was a paper clip named Clippit, which everyone called Clippy. Real research stood behind it: Microsoft Research's Lumière project used Bayesian models, math that reasons with probabilities, to infer what a user was trying to do and where they were stuck, and its 1998 paper states that Lumière prototypes were the basis for components of the Assistant. But guessing what you want to do does not tell it when to speak. People remember the line “It looks like you're writing a letter.” You had not asked. It appeared while you typed, in front of the words you were writing. Office XP in 2001 turned the Assistant off by default, and Microsoft ran a web campaign about it; a product manager said Office XP was so easy to use that Clippy was no longer necessary. The 2007 Office system dropped it.",
      "Animated characters became a component too. Microsoft Agent became a free download on 8 September 1997, and version 2.0, on 12 October 1998, added Peedy the parrot, joining Genie, Merlin the wizard and Robby the robot as the characters people saw most. A web page or an app could call a character with a few lines of script, and developers could add text-to-speech and speech recognition. So characters turned up everywhere, often at the wrong moment. Microsoft's documentation later marked Agent obsolete as of Windows 7."
     ],
     "links": [
      "ie4",
+     "ie5desk",
      "office97",
      "lumiere",
      "officexp",
@@ -1213,7 +1225,7 @@ const DATA = {
     "title": "Widgets got a name, and a layer of their own.",
     "body": [
      "This was not one company's idea. Inside Microsoft a sidebar was already running by 2000, visible on many employees' desktops. In September 2001 its researchers put the reason into words: information can wait at the edge of the screen, caught with a glance, without interrupting the work at hand. They called it peripheral awareness, the interface Sideshow, and several hundred employees used it for seven months. Microsoft later said so itself: the Windows Sidebar grew out of this research line.",
-     "Hobbyists had started even earlier. DesktopX in 1999 and Rainmeter in 2001 both let people put clocks, weather and system meters on the desktop themselves. By around 2005, Apple, Google and Microsoft had each shipped their own version.",
+     "Hobbyists had started even earlier. DesktopX began in 1999 and Stardock released it in 2000; Rainmeter followed in 2001. Both let people put clocks, weather and system meters on the desktop themselves. In 2005 Apple shipped Dashboard and Google shipped the Google Desktop Sidebar; Microsoft's did not ship until 2007.",
      "In 2003 Arlo Rose and Perry Clarke released Konfabulator for Mac OS X, which let people make small programs that floated on the desktop. Yahoo! bought it in July 2005, made the $20 program free, and later renamed it Yahoo! Widgets. On 28 June 2004 Apple previewed Mac OS X Tiger at WWDC, and its Dashboard introduced widgets as a class of their own. Tiger went on sale on 29 April 2005 with 14 of them, built on web technologies such as HTML and JavaScript. One keystroke brought them to the top; another sent them all away. Rose said Apple had copied his idea. John Gruber disagreed on Daring Fireball and traced the idea back to the 1984 desk accessories. Both views are still around. No one disputes this: Dashboard gave widgets a layer of their own, easy to summon and easy to dismiss.",
      "On the Windows side, the story starts with the Sidebar. The earliest public record is from November 2002: Paul Thurrott tried an early Longhorn build and called the Sidebar 'Longhorn's most discussed feature'. It held components called Tiles: a clock, a search bar, a photo slide show, even the Quick Launch toolbar moved in. Microsoft itself showed the Sidebar at the PDC conference in 2003, and after the 2004 Longhorn reset a small team kept it alive. With Windows Vista the Sidebar shipped for real: Microsoft's documentation describes it as a lockable panel on the desktop, like the taskbar, that hosts gadgets, and gadgets could sit at the edge of the desktop. Windows Vista reached consumers on 30 January 2007; Windows 7, on sale from 22 October 2009, let them sit anywhere. In the same years Microsoft built Windows SideShow: gadgets still ran on the PC while their content went to a second small screen, such as a laptop lid. The prototype described in MSDN Magazine had a 220 × 176 display that drew about 4 milliwatts, against roughly 75 watts for the whole PC, and it could keep showing the last synced content while the PC slept. SideShow did not catch on. In May 2007 Computerworld noted that consumers could buy only one SideShow laptop, from ASUS, and WeatherBug's SideShow version had fewer than 10,000 downloads against more than 600,000 for the desktop one. The small screen showed a snapshot; fresh content meant waking the PC, and reviews complained that it woke the whole laptop far too often.",
      "The bloom faded at the decade's end: DesktopX shipped its last version in 2008, Google retired Google Desktop in 2011, and Yahoo! closed the widget gallery in 2012."
@@ -1460,6 +1472,10 @@ const DATA = {
    [
     "ie4",
     "Active Desktop and channels."
+   ],
+   [
+    "ie5desk",
+    "Microsoft's own reason for retiring the Channel bar."
    ],
    [
     "office97",

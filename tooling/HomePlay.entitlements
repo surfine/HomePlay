@@ -15,5 +15,13 @@
   <!-- 2.0 第六輪：主畫面的「照片」小工具（PhotoKit）：Hardened Runtime 下沒有它，照片圖庫會直接 denied。 -->
   <key>com.apple.security.personal-information.photos-library</key>
   <true/>
+  <!-- 通訊錄（信息的名字與頭像）、行事曆（提醒事項也歸這一項）、定位（Wi-Fi 名稱、天氣）：
+       同樣是 Hardened Runtime 的資源權利，沒有就不彈授權框、直接拒絕。 -->
+  <key>com.apple.security.personal-information.addressbook</key>
+  <true/>
+  <key>com.apple.security.personal-information.calendars</key>
+  <true/>
+  <key>com.apple.security.personal-information.location</key>
+  <true/>
 </dict>
 </plist>

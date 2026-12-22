@@ -2173,7 +2173,7 @@ final class PetView: NSView {
             wheelAcc += e.scrollingDeltaY
             let now = CACurrentMediaTime()
             if abs(wheelAcc) >= 1, now - lastFaceSwitch > 0.25 {
-                setFaceStyle(face.style.next(wheelAcc > 0 ? -1 : 1))
+                stepLibraryFace(wheelAcc > 0 ? -1 : 1)
                 lastFaceSwitch = now; wheelAcc = 0
             } else if now - lastFaceSwitch > 0.6 { wheelAcc = max(-1, min(1, wheelAcc)) }
             return
@@ -2897,8 +2897,8 @@ final class PetView: NSView {
         case 19: setView(yaw: .pi / 2, pitch: 0.18, label: "side") // 2 侧面
         case 20: setView(yaw: .pi, pitch: 0.15, label: "back")     // 3 背面
         case 21: setView(yaw: nil, pitch: 1.3, label: "above")     // 4 俯视
-        case 123: if !showingVideo { setFaceStyle(face.style.next(-1)) }   // ← 上一个錶面
-        case 124: if !showingVideo { setFaceStyle(face.style.next(1)) }    // → 下一个錶面
+        case 123: if !showingVideo { stepLibraryFace(-1) }   // ← 上一个錶面
+        case 124: if !showingVideo { stepLibraryFace(1) }    // → 下一个錶面
         default: super.keyDown(with: event)
         }
     }

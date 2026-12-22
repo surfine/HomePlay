@@ -7,7 +7,7 @@ enum MetricsSelfTest {
         func snap(_ edit: (inout MetricSnapshot) -> Void) -> MetricSnapshot { var s = MetricSnapshot(); edit(&s); return s }
         func bat(_ p: Double, charging: Bool = false, ac: Bool = false) -> BatteryReading { BatteryReading(percent: p, charging: charging, onAC: ac) }
         func mem(_ level: Int) -> MemoryReading {
-            MemoryReading(totalBytes: 24_000_000_000, usedBytes: 18_000_000_000, wiredBytes: 0, compressedBytes: 0, swapUsedBytes: 0, swapTotalBytes: 0, pressureLevel: level)
+            MemoryReading(totalBytes: 25_769_803_776, usedBytes: 19_327_352_832, wiredBytes: 0, compressedBytes: 0, swapUsedBytes: 0, swapTotalBytes: 0, pressureLevel: level)
         }
         func vol(_ name: String, _ p: Double) -> VolumeReading { VolumeReading(name: name, totalBytes: 2_000_000_000_000, usedPercent: p, isInternal: false) }
 
@@ -19,6 +19,10 @@ enum MetricsSelfTest {
         check(MetricRules.status(battery: bat(8, ac: true)) == .critical, "儀表：接電但沒在充仍警示")
         check(MetricRules.status(battery: nil) == nil, "儀表：沒電池不警示")
         check(MetricRules.telltales(snap { $0.battery = bat(15, charging: true, ac: true) }).isEmpty, "儀表：接電充電中不亮電量燈")
+
+        // 記憶體用 1024³：24 GB 機器的 hw.memsize 是 25_769_803_776，不能顯示成 26
+        check(MetricFormat.gigabytes(25_769_803_776) == "24.0 GB" && ClusterReadout.gb(25_769_803_776) == "24.0 GB", "儀表：24 GB 記憶體顯示 24，不是 26")
+        check(ClusterReadout.size(500_000_000_000) == "500 GB", "儀表：磁碟容量仍用十進位")
 
         // 記憶體壓力 1／2／4
         check(MetricRules.status(memoryPressure: 1) == nil && MetricRules.status(memoryPressure: 2) == .warn && MetricRules.status(memoryPressure: 4) == .critical, "儀表：記憶體壓力 1 正常、2 橘、4 紅")

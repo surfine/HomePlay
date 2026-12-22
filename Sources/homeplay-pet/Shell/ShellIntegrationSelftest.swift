@@ -180,6 +180,13 @@ enum ShellIntegrationSelftest {
         check(ClioMessagesTools.match("bob", in: convs).map(\.title) == ["Bob"], "找對話：名字完全相同優先")
         check(ClioMessagesTools.match("bo", in: convs).count == 2, "找對話：只含一部分＝多個候選，要問")
         check(ClioMessagesTools.match("0912 345 678", in: convs).map(\.title) == ["Bo Chen"], "找對話：號碼也找得到")
+        // 同名：不同人要問；同一個人的號碼與信箱不必問
+        let twins = [conv("Alex", "+1 415 555 0101"), conv("Alex", "+1 415 555 0202")]
+        let both = ClioMessagesTools.match("alex", in: twins, person: { _ in nil })
+        check(both.count == 2 && Set(ClioMessagesTools.labels(both)).count == 2, "找對話：同名的兩個人都列出來，附號碼分得清")
+        check(ClioMessagesTools.match("+1 415 555 0202", in: twins, person: { _ in nil }).map(\.chatIdentifier) == ["+1 415 555 0202"]
+              && ClioMessagesTools.spokenName(twins[1], in: twins, person: { _ in nil }).contains("0202"), "找對話：用號碼指定同名的其中一個，念回來帶號碼")   // l10n-ignore
+        check(ClioMessagesTools.match("alex", in: twins, person: { _ in 0 }).count == 1, "找對話：同一個人的兩個號碼只算一個")
         check(ClioMessagesTools.match("family", in: convs).map(\.title) == ["[Family]"] && ClioMessagesTools.match("", in: convs).isEmpty, "找對話：去掉方括號；空字串不找")
     }
 }

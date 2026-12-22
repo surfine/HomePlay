@@ -42,6 +42,8 @@ final class LiveGlass {
         let window: NSWindow
         let root: NSView
         let holder: NSView
+        /// merge > 0 時的 NSGlassEffectContainerView（跟 root／holder 一起縮成貼圖範圍）
+        let container: NSView?
         let host = CALayer()
         /// 背景圖放在自己的層、上下翻一次：root 是翻轉的 NSView，直接當 contents 會讓系統玻璃看到上下顛倒的背景
         /// （2026-10-26：App 資源庫搜尋欄裡出現第三列圖示、👀 膠囊映出畫面底部的桌布）
@@ -53,7 +55,9 @@ final class LiveGlass {
         var views: [NSView] = []   // NSGlassEffectView（存成 NSView：型別要 macOS 26）
         var lastKey = "", last: (image: CGImage, rect: CGRect)?
         var lastUsed = 0.0
-        init(style: String, window: NSWindow, root: NSView, holder: NSView) { self.style = style; self.window = window; self.root = root; self.holder = holder }
+        init(style: String, window: NSWindow, root: NSView, holder: NSView, container: NSView?) {
+            self.style = style; self.window = window; self.root = root; self.holder = holder; self.container = container
+        }
     }
     private var scenes: [String: Scene] = [:]
     private let device = MTLCreateSystemDefaultDevice()
@@ -85,6 +89,7 @@ final class LiveGlass {
         if key == s.lastKey, let last = s.last, last.rect == need { LiveGlass.stats.cached += 1; return last }
 
         // 貼圖：蓋得住這次的範圍就沿用；不夠才重配（多留 64 px，形狀小幅移動不必每幀重配）
+        var resized = false
         if s.texture == nil || !s.rect.contains(need) {
             let r = (s.texture == nil ? need : s.rect.union(need)).insetBy(dx: -64, dy: -64).intersection(canvas).integral
             let w = Int((r.width * sc).rounded(.up)), h = Int((r.height * sc).rounded(.up))
@@ -95,15 +100,32 @@ final class LiveGlass {
             s.host.frame = CGRect(x: 0, y: 0, width: w, height: h)
             rr.layer = s.host; rr.bounds = s.host.frame
             s.renderer = rr; s.texture = tex; s.rect = r
+            resized = true
         }
         guard let renderer = s.renderer, let texture = s.texture else { return nil }
 
+        // 形狀與背景都改成相對 s.rect（跟 NativeGlass 一樣）：以前用畫布絕對座標＋把整張 1024 根層平移，
+        // 高卡片的玻璃會整片往上偏約 minY，底緣被貼圖裁掉（控制中心展開大卡少約 98 px）。
+        let ptSize = NSSize(width: s.rect.width / k, height: s.rect.height / k)
+        let bk = CGFloat(backdrop.width) / 1024
+        let cropRect = CGRect(x: s.rect.minX * bk, y: s.rect.minY * bk, width: s.rect.width * bk, height: s.rect.height * bk).integral
+        guard let crop = backdrop.cropping(to: cropRect) else { return nil }
+
         CATransaction.begin(); CATransaction.setDisableActions(true)
-        s.backdropLayer.contents = backdrop
-        var reapply = false
+        if resized || s.root.frame.size != ptSize {
+            s.root.setFrameSize(ptSize)
+            if let cv = s.container { cv.setFrameSize(ptSize) }
+            if s.holder !== s.root { s.holder.setFrameSize(ptSize) }
+            s.backdropLayer.frame = CGRect(origin: .zero, size: CGSize(width: ptSize.width, height: ptSize.height))
+            s.backdropLayer.setAffineTransform(CGAffineTransform(scaleX: 1, y: -1))
+            resized = true
+        }
+        s.backdropLayer.contents = crop
+        var reapply = resized
         while s.views.count > shapes.count { s.views.removeLast().removeFromSuperview(); reapply = true }
         for (i, sh) in shapes.enumerated() {
-            let f = NSRect(x: sh.rect.minX / k, y: sh.rect.minY / k, width: sh.rect.width / k, height: sh.rect.height / k)
+            let f = NSRect(x: (sh.rect.minX - s.rect.minX) / k, y: (sh.rect.minY - s.rect.minY) / k,
+                           width: sh.rect.width / k, height: sh.rect.height / k)
             let v: NSGlassEffectView
             if i < s.views.count, let old = s.views[i] as? NSGlassEffectView { v = old } else {
                 v = NSGlassEffectView(frame: f)
@@ -123,7 +145,10 @@ final class LiveGlass {
             CATransaction.flush()
             if let rl = s.root.layer { tune(rl, shapes: shapes, clear: clear, dark: dark, tint: tint, k: k) }
         }
-        if let rl = s.root.layer, rl.superlayer !== s.host || rl.position.x != -s.rect.minX * sc { adopt(rl, s, k: k, sc: sc) }
+        // 根層已是 s.rect 大小：跟 NativeGlass 一樣只做放大＋上下翻（不要再加 minX／minY 平移）
+        if let rl = s.root.layer, rl.superlayer !== s.host || rl.position != CGPoint(x: 0, y: s.host.bounds.height) || resized {
+            adopt(rl, s, k: k, sc: sc)
+        }
         CATransaction.flush()
 
         renderer.beginFrame(atTime: CACurrentMediaTime(), timeStamp: nil)
@@ -163,16 +188,17 @@ final class LiveGlass {
         let root = Backdrop(frame: NSRect(x: 0, y: 0, width: pt, height: pt)); root.wantsLayer = true
         content.addSubview(root)
         let holder: NSView
+        let container: NSView?
         if merge > 0 {
             let cv = NSGlassEffectContainerView(frame: root.bounds); cv.spacing = merge / k
             let inner = Flipped(frame: root.bounds); cv.contentView = inner
-            root.addSubview(cv); holder = inner
-        } else { holder = root }
+            root.addSubview(cv); holder = inner; container = cv
+        } else { holder = root; container = nil }
         root.layoutSubtreeIfNeeded(); root.displayIfNeeded()
         CATransaction.flush()
         guard let rl = root.layer else { return nil }
         rl.contentsGravity = .resize
-        let scene = Scene(style: style, window: win, root: root, holder: holder)
+        let scene = Scene(style: style, window: win, root: root, holder: holder, container: container)
         let bl = scene.backdropLayer
         bl.frame = rl.bounds; bl.contentsGravity = .resize
         bl.setAffineTransform(CGAffineTransform(scaleX: 1, y: -1))
@@ -180,12 +206,12 @@ final class LiveGlass {
         return scene
     }
 
-    /// 根層拿下來給 CARenderer（單位是 pt、翻轉座標）：放大成貼圖像素、移到貼圖範圍、上下翻成讀回時第一列是上緣
+    /// 根層拿下來給 CARenderer（單位是 pt、翻轉座標；根已是 s.rect 大小）：放大成貼圖像素、上下翻成讀回時第一列是上緣
     private func adopt(_ rl: CALayer, _ s: Scene, k: CGFloat, sc: CGFloat) {
         CATransaction.begin(); CATransaction.setDisableActions(true)
         if rl.superlayer !== s.host { rl.removeFromSuperlayer(); s.host.addSublayer(rl) }
         rl.anchorPoint = .zero
-        rl.position = CGPoint(x: -s.rect.minX * sc, y: s.host.bounds.height + s.rect.minY * sc)
+        rl.position = CGPoint(x: 0, y: s.host.bounds.height)
         rl.transform = CATransform3DMakeScale(k * sc, -k * sc, 1)
         CATransaction.commit()
     }
@@ -222,18 +248,21 @@ final class LiveGlass {
         for s in l.sublayers ?? [] { walk(s, f) }
     }
 
-    /// selftest：讀回不是空的（「留在視窗裡畫」那種整張空白不能再發生）、玻璃真的改了背景、第二次同樣的輸入用快取
+    /// selftest：讀回不是空的（「留在視窗裡畫」那種整張空白不能再發生）、玻璃真的改了背景、第二次同樣的輸入用快取；
+    /// 高／矮形狀的回傳框都包住請求的 rect，且高形狀底緣附近也被玻璃改過（避免絕對座標把玻璃整片往上偏、底被裁掉）
     static func selfTest(_ check: (Bool, String) -> Void) {
         guard NativeGlass.shared.available, Thread.isMainThread else { return }
         let bg = makeImage(1024, 1024) { g in
             for i in 0..<16 { g.setFillColor(CGColor(gray: i % 2 == 0 ? 0.2 : 0.8, alpha: 1)); g.fill(CGRect(x: CGFloat(i) * 64, y: 0, width: 64, height: 1024)) }
         }
         let shape = NativeGlass.Shape(rect: CGRect(x: 300, y: 450, width: 300, height: 110), radius: 55, continuous: false)
-        func run() -> (image: CGImage, rect: CGRect)? {
-            shared.render(scene: "selftest", shapes: [shape], clear: false, dark: false, tint: nil, merge: 0, backdrop: bg, scale: 1, pad: 24, key: "selftest")
+        let tall = NativeGlass.Shape(rect: CGRect(x: 98, y: 100, width: 827, height: 686), radius: 60, continuous: true)
+        let short = NativeGlass.Shape(rect: CGRect(x: 400, y: 800, width: 200, height: 80), radius: 40, continuous: false)
+        func run(_ shapes: [NativeGlass.Shape], scene: String, key: String) -> (image: CGImage, rect: CGRect)? {
+            shared.render(scene: scene, shapes: shapes, clear: false, dark: false, tint: nil, merge: 0, backdrop: bg, scale: 1, pad: 24, key: key)
         }
         let before = stats.cached
-        guard let out = run(), let d = out.image.dataProvider?.data, let p = CFDataGetBytePtr(d) else { check(false, "live glass：畫得出來"); return }   // l10n-ignore（自檢訊息）
+        guard let out = run([shape], scene: "selftest", key: "selftest"), let d = out.image.dataProvider?.data, let p = CFDataGetBytePtr(d) else { check(false, "live glass：畫得出來"); return }   // l10n-ignore（自檢訊息）
         var lit = 0, changed = 0
         let bpr = out.image.bytesPerRow
         for y in stride(from: 0, to: out.image.height, by: 4) {
@@ -247,9 +276,35 @@ final class LiveGlass {
         }
         check(lit > 100, "live glass：讀回不是空的")   // l10n-ignore（自檢訊息）
         check(changed > 50, "live glass：形狀裡面被玻璃改過（折射／面色）")   // l10n-ignore（自檢訊息）
-        _ = run()
+        _ = run([shape], scene: "selftest", key: "selftest")
         check(stats.cached == before + 1, "live glass：輸入沒變就用上一張")   // l10n-ignore（自檢訊息）
         shared.scenes["selftest"]?.window.close(); shared.scenes["selftest"] = nil
+
+        for (sh, tag) in [(tall, "tall"), (short, "short")] {
+            guard let r = run([sh], scene: "selftest-\(tag)", key: "selftest-\(tag)") else { check(false, "live glass：\(tag) 畫得出來"); continue }   // l10n-ignore（自檢訊息）
+            check(r.rect.contains(sh.rect), "live glass：\(tag) 回傳框包住請求的形狀")   // l10n-ignore（自檢訊息）
+            shared.scenes["selftest-\(tag)"]?.window.close(); shared.scenes["selftest-\(tag)"] = nil
+        }
+        // 高形狀：底緣往上 40 px 的帶狀區也要被玻璃改過（舊 bug：整片上偏 minY，底緣落在貼圖外）
+        if let r = run([tall], scene: "selftest-tall-bottom", key: "selftest-tall-bottom"),
+           let d = r.image.dataProvider?.data, let p = CFDataGetBytePtr(d) {
+            let bpr = r.image.bytesPerRow
+            var bottomChanged = 0
+            let band = CGRect(x: tall.rect.minX + 40, y: tall.rect.maxY - 40, width: tall.rect.width - 80, height: 24)
+            for y in stride(from: 0, to: r.image.height, by: 2) {
+                for x in stride(from: 0, to: r.image.width, by: 2) {
+                    let cx = r.rect.minX + CGFloat(x), cy = r.rect.minY + CGFloat(y)
+                    guard band.contains(CGPoint(x: cx, y: cy)) else { continue }
+                    let i = y * bpr + x * 4
+                    let src = Int(cx / 64) % 2 == 0 ? 51 : 204
+                    if abs(Int(p[i + 1]) - src) > 6 { bottomChanged += 1 }
+                }
+            }
+            check(bottomChanged > 20, "live glass：高形狀底緣也被玻璃蓋到")   // l10n-ignore（自檢訊息）
+            shared.scenes["selftest-tall-bottom"]?.window.close(); shared.scenes["selftest-tall-bottom"] = nil
+        } else {
+            check(false, "live glass：高形狀底緣檢查畫得出來")   // l10n-ignore（自檢訊息）
+        }
     }
 }
 

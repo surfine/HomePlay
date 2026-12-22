@@ -98,6 +98,23 @@ extension Notification.Name {
     static let homeCameraFrame = Notification.Name("HomePlay.homeLink.cameraFrame")    // object: HomeCameraFrame（即時畫面的一格）
 }
 
+/// 還沒等到回應的請求。幫手的回應順序不固定（寫入、攝影機快照要等配件，後送的可能先回），
+/// 所以每個請求帶編號 req、幫手原樣帶回；舊幫手不回 req，才照先後對應。
+struct HomeReplies {
+    typealias Callback = (Bool, String?, Data?) -> Void   // ok、錯誤、快照圖
+    private var next = 0
+    private var waiting: [(req: Int, cb: Callback)] = []
+
+    mutating func add(_ cb: @escaping Callback) -> Int {
+        next += 1; waiting.append((next, cb)); return next
+    }
+    mutating func take(_ req: Int?) -> Callback? {
+        guard let i = req == nil ? waiting.indices.first : waiting.firstIndex(where: { $0.req == req }) else { return nil }
+        return waiting.remove(at: i).cb
+    }
+    mutating func drain() -> [Callback] { defer { waiting = [] }; return waiting.map(\.cb) }
+}
+
 final class HomeLink: @unchecked Sendable {
     static let shared = HomeLink()
     /// 這台 Mac 有沒有裝「HomePlay Home」小幫手（~/Applications 或 /Applications）；快照示範模式當作有
@@ -117,9 +134,8 @@ final class HomeLink: @unchecked Sendable {
     private let lock = NSLock()
     private var fd: Int32 = -1
     private var running = false
-    private var pending: [(Bool, String?) -> Void] = []   // 依序對應回應；鎖保護
+    private var pending = HomeReplies()   // 還沒回應的請求；鎖保護
     private var lastLaunch = Date.distantPast
-    private var lastImage: Data?   // 最近一則回應帶的快照圖；鎖保護
 
     func start() {
         lock.lock(); defer { lock.unlock() }
@@ -139,10 +155,7 @@ final class HomeLink: @unchecked Sendable {
 
     /// 2.0：要一張攝影機快照（JPEG 資料）。幫手把快照放進藏起來的視窗、自己擷取（Helpers/HomeBridge/Src/HomeBridge.swift 的 CameraStage）
     func cameraSnapshot(id: String, completion: @escaping (Data?, String?) -> Void) {
-        // 回呼在讀取執行緒上、緊接在 lastImage 設好之後被叫，所以這裡取到的一定是自己的那張
-        sendRaw(["op": "cameraSnapshot", "id": id]) { [weak self] ok, err in
-            guard let self else { DispatchQueue.main.async { completion(nil, "gone") }; return }
-            self.lock.lock(); let img = self.lastImage; self.lastImage = nil; self.lock.unlock()
+        sendRaw(["op": "cameraSnapshot", "id": id]) { ok, err, img in
             let e = ok ? (img == nil ? "no image" : nil) : err
             DispatchQueue.main.async { completion(ok ? img : nil, e) }
         }
@@ -167,9 +180,9 @@ final class HomeLink: @unchecked Sendable {
     /// 2.0 第四輪：重讀一個特性（寫入成功後校正磚的狀態）。新幫手回 ok、新值走 changed 事件；
     /// 舊幫手不認得 read（unknownOp）就改要一份整個快照（快照回應會直接套用）
     func reread(characteristic id: String, completion: ((Bool) -> Void)? = nil) {
-        sendRaw(["op": "read", "characteristic": id]) { [weak self] ok, err in
+        sendRaw(["op": "read", "characteristic": id]) { [weak self] ok, err, _ in
             if !ok, (err ?? "").contains("unknownOp") {
-                self?.sendRaw(["op": "snapshot"]) { ok2, _ in DispatchQueue.main.async { completion?(ok2) } }
+                self?.sendRaw(["op": "snapshot"]) { ok2, _, _ in DispatchQueue.main.async { completion?(ok2) } }
                 return
             }
             DispatchQueue.main.async { completion?(ok) }
@@ -198,12 +211,11 @@ final class HomeLink: @unchecked Sendable {
             if let f = connectSocket() {
                 attempt = 0
                 lock.lock(); fd = f; lock.unlock()
-                writeLine(f, ["op": "subscribe"])
-                lock.lock(); pending.append({ _, _ in }); lock.unlock()   // subscribe 的回應
+                sendRaw(["op": "subscribe"]) { _, _, _ in }
                 readLines(f)
-                lock.lock(); fd = -1; let waiting = pending; pending = []; lock.unlock()
+                lock.lock(); fd = -1; let waiting = pending.drain(); lock.unlock()
                 close(f)
-                for w in waiting { w(false, "disconnected") }
+                for w in waiting { w(false, "disconnected", nil) }
                 DispatchQueue.main.async { self.setConnected(false) }
             } else {
                 launchHelperIfNeeded()
@@ -275,6 +287,7 @@ final class HomeLink: @unchecked Sendable {
         var value: HomeValue?
         var image: String?
         var id: String?
+        var req: Int?
     }
 
     private func handle(_ line: Data) {
@@ -294,10 +307,8 @@ final class HomeLink: @unchecked Sendable {
         }
         if let ok = e.ok {
             if ok, let s = e.snapshot { DispatchQueue.main.async { self.apply(s) } }
-            lock.lock()
-            lastImage = e.image.flatMap { Data(base64Encoded: $0) }   // 緊接著的 pending 回呼（cameraSnapshot）會取走
-            let cb = pending.isEmpty ? nil : pending.removeFirst(); lock.unlock()
-            cb?(ok, e.error)
+            lock.lock(); let cb = pending.take(e.req); lock.unlock()
+            cb?(ok, e.error, e.image.flatMap { Data(base64Encoded: $0) })
         }
     }
 
@@ -319,6 +330,7 @@ final class HomeLink: @unchecked Sendable {
     }
 
     private func apply(_ ch: HomeChange) {
+        _ = HomeAlerts.note(ch, in: snapshot, now: CACurrentMediaTime())   // 要在改本機值之前：跟舊值比才知道是不是剛發生
         HomeActivity.shared.note(ch, in: snapshot, now: Date())   // 2.0 home-1：值真的變了才記（重連後的整批重讀不算）
         for ai in snapshot.accessories.indices where snapshot.accessories[ai].id == ch.accessory {
             for ci in snapshot.accessories[ai].characteristics.indices where snapshot.accessories[ai].characteristics[ci].id == ch.characteristic {
@@ -331,20 +343,18 @@ final class HomeLink: @unchecked Sendable {
     // MARK: 送出
 
     private func send(_ obj: [String: Any], _ completion: ((Bool, String?) -> Void)?) {
-        sendRaw(obj) { ok, err in
+        sendRaw(obj) { ok, err, _ in
             guard let completion else { return }
             DispatchQueue.main.async { completion(ok, err) }
         }
     }
 
     /// 回呼直接在讀取執行緒上叫（不回主執行緒）
-    private func sendRaw(_ obj: [String: Any], _ cb: @escaping (Bool, String?) -> Void) {
+    private func sendRaw(_ obj: [String: Any], _ cb: @escaping HomeReplies.Callback) {
         lock.lock(); let f = fd; lock.unlock()
-        guard f >= 0 else { DispatchQueue.main.async { cb(false, "not connected") }; return }
-        lock.lock()
-        pending.append(cb)
-        lock.unlock()
-        writeLine(f, obj)
+        guard f >= 0 else { DispatchQueue.main.async { cb(false, "not connected", nil) }; return }
+        lock.lock(); let req = pending.add(cb); lock.unlock()
+        writeLine(f, obj.merging(["req": req]) { $1 })
     }
 
     private func writeLine(_ f: Int32, _ obj: [String: Any]) {

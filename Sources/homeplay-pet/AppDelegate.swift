@@ -1657,6 +1657,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         c.onFrameReceived = { [weak self] in self?.health.frameReceived(now: CACurrentMediaTime()) }
+        // 被门控丢掉的帧（重建后还在等关键帧）：让健康检查进入「等关键帧」，按 0.9 s 继续要、10 s 等不到就重连
+        c.onFrameGated = { [weak self] in self?.health.frameGated(now: CACurrentMediaTime()) }
         c.onText = { s in
             if s.contains("\"type\":\"carPlayPause\"") {   // 接收端回報暫停狀態（到時自己恢復時收掉倒數卡）
                 CarPlayAirDropPause.shared.receiverSaid(s)
@@ -2293,6 +2295,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case .rebuild:
             log("health \(why)：重建解码（第 \(health.totalRebuilds) 次）并要关键帧")
             view.decoder.rebuild(); client?.requestKeyframe()
+            health.waitingForKeyframe(now: CACurrentMediaTime())
         case .giveUp:
             log("health 视频恢复失败：断开重连")
             client?.close()   // 走 onLive(false) → 重连

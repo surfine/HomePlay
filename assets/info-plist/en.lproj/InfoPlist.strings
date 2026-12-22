@@ -1,9 +1,12 @@
 "NSAppleEventsUsageDescription" = "Reads the current track and progress from Music or Spotify when you enable Mac Now Playing for the desk pet screen.";
-"NSCalendarsFullAccessUsageDescription" = "Shows your next event on the Modular face.";
+"NSCalendarsFullAccessUsageDescription" = "Shows your next event on the Modular face, and lets ClioTalk read your calendar and add events you confirm.";
 "NSCameraUsageDescription" = "Optionally turns the pet toward you and estimates room lighting. Frames are processed on this Mac and are never saved.";
 "NSBluetoothAlwaysUsageDescription" = "Pairs with your iPhone over Bluetooth to set up wireless CarPlay.";
 "NSLocalNetworkUsageDescription" = "Receives CarPlay video and audio from your iPhone over the local network.";
-"NSMicrophoneUsageDescription" = "Uses the Mac's microphone only for Siri and phone calls in CarPlay.";
+"NSMicrophoneUsageDescription" = "Uses the Mac's microphone for Siri and phone calls in CarPlay, and for talking to ClioTalk. Audio is never recorded or saved.";
 "NSPhotoLibraryUsageDescription" = "Shows featured photos from your Photos library in the Photos widget on the desk pet's Home Screen. Photos stay on this Mac.";
 "NSLocationUsageDescription" = "Reads the Wi-Fi network name so your iPhone can join wireless CarPlay on the same network, and uses your approximate location for the Weather face.";
 "NSLocationWhenInUseUsageDescription" = "Reads the Wi-Fi network name so your iPhone can join wireless CarPlay on the same network, and uses your approximate location for the Weather face.";
+"NSContactsUsageDescription" = "Shows the names and photos of your contacts on the desk pet screen, and lets ClioTalk find the person you want to call or message.";
+"NSRemindersFullAccessUsageDescription" = "Lets ClioTalk list your reminders and add the ones you confirm.";
+"NSSpeechRecognitionUsageDescription" = "Turns what you say to ClioTalk into text, on this Mac when your language supports it and otherwise through Apple. The AI provider you chose receives only the text.";

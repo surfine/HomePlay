@@ -19,8 +19,8 @@ export function previewPage(c, p, h) {
   // 一張螢幕圖：AVIF 優先、WebP 退路；正方形，圓角在 CSS（螢幕圓角 138/1024）
   const screen = (n, alt, { sizes = '(max-width: 820px) 86vw, 460px', lazy = true, cls = 'pv-screen', extra = '' } = {}) =>
     `<picture class="${cls}"${extra}><source type="image/avif" srcset="${set(n, SCREEN, 'avif')}" sizes="${sizes}"><img src="${dir}${n}-480.webp" srcset="${set(n, SCREEN, 'webp')}" sizes="${sizes}" width="960" height="960" alt="${attr(alt)}"${lazy ? ' loading="lazy"' : ''} decoding="async"></picture>`;
-  const prod = (n, alt, { lazy = false, priority = false, cls = '' } = {}) =>
-    `<picture class="pv-prod ${cls}"><source type="image/avif" srcset="${set(n, PROD, 'avif')}" sizes="(max-width: 820px) 88vw, 560px"><img src="${dir}${n}-640.webp" srcset="${set(n, PROD, 'webp')}" sizes="(max-width: 820px) 88vw, 560px" width="1100" height="${PROD_H(1100)}" alt="${attr(alt)}"${lazy ? ' loading="lazy"' : ''}${priority ? ' fetchpriority="high"' : ''} decoding="async"></picture>`;
+  const prod = (n, alt, { lazy = false, priority = false, low = false, cls = '' } = {}) =>
+    `<picture class="pv-prod ${cls}"><source type="image/avif" srcset="${set(n, PROD, 'avif')}" sizes="(max-width: 820px) 88vw, 560px"><img src="${dir}${n}-640.webp" srcset="${set(n, PROD, 'webp')}" sizes="(max-width: 820px) 88vw, 560px" width="1100" height="${PROD_H(1100)}" alt="${attr(alt)}"${lazy ? ' loading="lazy"' : ''}${priority ? ' fetchpriority="high"' : ''}${low ? ' fetchpriority="low"' : ''} decoding="async"></picture>`;
   const seg = (label, items, key, cur) => `<div class="pv-seg" role="group" aria-label="${attr(label)}" data-seg="${key}"><i class="pv-seg-thumb" aria-hidden="true"></i>${items.map(([k, t]) => `<button type="button" data-k="${k}" aria-pressed="${k === cur}">${t}</button>`).join('')}</div>`;
   const head2 = (s, id) => `<div class="pv-head rv">${s.eyebrow ? `<p class="pv-eyebrow">${s.eyebrow}</p>` : ''}<h2 id="${id}-t">${s.title}</h2>${s.lede ? `<p class="pv-lede">${s.lede}</p>` : ''}</div>`;
 
@@ -52,14 +52,14 @@ ${preloadHero}
 <link rel="stylesheet" href="/preview.css?v=${h.PCSS_V}">
 </head>
 <body class="pv">
-<img class="share-fallback" src="/media/share-square.jpg" width="512" height="512" alt="" hidden loading="lazy">
+<img class="share-fallback" src="/media/share-square.jpg" width="512" height="512" alt="" hidden loading="lazy" fetchpriority="low">
 <a class="skip" href="#main">${c.skip}</a>
 <header class="pv-bar"><div class="wrap">
   ${brand}
   <nav class="pv-nav" aria-label="${attr(p.navLabel)}"><span class="pv-nav-eyes" aria-hidden="true">👀</span><i class="pv-nav-thumb" aria-hidden="true"></i>${p.nav.map(([id, t]) => `<a href="#${id}">${t}</a>`).join('')}<a class="pv-nav-out" href="${c.path}${h.HISTORY_SLUG}">${p.navHistory}</a></nav>
   <div class="end"><nav class="langs" aria-label="${attr(c.langLabel)}">${langLinks}</nav></div>
 </div></header>
-<main id="main">
+<main id="main" tabindex="-1">
 
 <section class="pv-hero" id="top" aria-labelledby="pv-h1">
   <div class="pv-hero-track">
@@ -72,7 +72,7 @@ ${preloadHero}
       </div>
       <div class="pv-stage" id="pv-stage" data-state="face">
         ${prod('prod-island', p.heroAlt.face, { priority: true, cls: 'is-face' })}
-        ${prod('prod-home', p.heroAlt.home, { lazy: true, cls: 'is-home' })}
+        ${prod('prod-home', p.heroAlt.home, { lazy: true, low: true, cls: 'is-home' })}
       </div>
       <div class="pv-hero-foot">${seg(p.heroSwitchLabel, p.heroStates, 'hero', 'face')}<p class="pv-hero-note">${p.heroNote}</p></div>
     </div>
@@ -82,10 +82,11 @@ ${preloadHero}
 
 <section class="pv-sec pv-dark pv-overview" id="overview" aria-labelledby="overview-t">
   <div class="wrap"><h2 class="pv-h2-solo rv" id="overview-t">${p.galleryTitle}</h2></div>
-  <div class="pv-gal" data-gal aria-roledescription="carousel" aria-label="${attr(p.galleryLabel)}">
-    <ul class="pv-gal-track" role="list">
+  <div class="pv-gal" data-gal role="region" aria-roledescription="carousel" aria-label="${attr(p.galleryLabel)}">
+    <ul class="pv-gal-track" role="list" tabindex="0">
       ${p.gallery.map(([n, cap, alt], i) => `<li class="pv-tile pv-tile-${n}" id="pv-g${i + 1}" aria-roledescription="slide" aria-label="${attr(h.fill(p.galleryGo, i + 1, T))}"><div class="pv-tile-in"><p class="pv-tile-cap">${cap}</p><div class="pv-tile-media">${screen(n, alt, { sizes: '(max-width: 820px) 74vw, 520px' })}</div></div></li>`).join('\n      ')}
     </ul>
+    <p class="visually-hidden" role="status" aria-live="polite" data-gal-status></p>
     <div class="wrap pv-gal-ctl">
       <div class="pv-dots" role="group" aria-label="${attr(p.galleryLabel)}">${p.gallery.map((_, i) => `<button type="button" data-i="${i}" aria-label="${attr(h.fill(p.galleryGo, i + 1, T))}"${i ? '' : ' aria-current="true"'}><i></i></button>`).join('')}</div>
       <button type="button" class="pv-round pv-play" data-play aria-label="${attr(p.galleryPause)}" data-pause-label="${attr(p.galleryPause)}" data-play-label="${attr(p.galleryPlay)}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="i-pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="i-play" d="M6 4l10 6-10 6z"/></svg></button>
@@ -142,7 +143,7 @@ ${preloadHero}
   ${head2(p.apps, 'apps')}
   <figure class="pv-weather rv">
     <div class="pv-weather-media">
-      <video class="pv-screen" data-loop muted loop playsinline preload="none" poster="${dir}app-weather-rain-960.webp" width="960" height="960" aria-label="${attr(p.apps.weatherAlt)}"><source src="${dir}weather-rain.mp4" type="video/mp4"></video>
+      <video class="pv-screen" data-loop muted loop playsinline preload="none" loading="lazy" poster="${dir}app-weather-rain-960.webp" width="960" height="960" aria-label="${attr(p.apps.weatherAlt)}"><source src="${dir}weather-rain.mp4" type="video/mp4"></video>
       <button type="button" class="pv-round pv-vid" data-vid aria-label="${attr(p.apps.pause)}" data-pause-label="${attr(p.apps.pause)}" data-play-label="${attr(p.apps.play)}"><svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path class="i-pause" d="M6 4h3v12H6zM11 4h3v12h-3z"/><path class="i-play" d="M6 4l10 6-10 6z"/></svg></button>
     </div>
     <figcaption>${p.apps.weather}</figcaption>
